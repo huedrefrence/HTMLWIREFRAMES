@@ -328,20 +328,23 @@ const LOGO=[[0,0,'#65E57E'],[0,1,'#5ACCB6'],[-2,1,'#C47EA8'],[-2,2,'#F27A5D'],[-
 /* ============================================================
    1. Option lists (Postgres enums). Swap values here and every module follows.
       citation_keyword is confirmed from the live pages. The others are
-      ASSUMED until the real enum values are confirmed (see Data dictionary).
+      From the wireframes where they exist; live data adds any other stored values automatically.
    ============================================================ */
 const ENUMS={
-  fit_signal:{runs_small:'Runs small',true_to_size:'True to size',runs_large:'Runs large'},
-  quality_signal:{better_than_expected:'Better than expected',as_expected:'As expected',worse_than_expected:'Worse than expected'},
-  buyer_sentiment:{positive:'Positive',neutral:'Neutral',negative:'Negative'},
+  fit_signal:{runs_small:'Runs small',true_to_size:'True to size',runs_large:'Runs large'}, // confirmed in Supabase
+  quality_signal:{excellent:'Excellent',good:'Good',fair:'Fair',poor:'Poor'}, // confirmed in Supabase
+  buyer_sentiment:{positive:'Positive',neutral:'Neutral',negative:'Negative'}, // confirmed in Supabase
   citation_keyword:{insightful:'Insightful',actionable:'Actionable',inspiring:'Inspiring'},
   submission_status:{pending:'Waiting',approved:'Approved',rejected:'Sent back'},
   link_status:{ok:'Link works',broken:'Broken link',unchecked:'Not checked yet'}
 };
-const ASSUMED=['fit_signal','quality_signal','buyer_sentiment','submission_status','link_status'];
-const GOOD={fit_signal:'true_to_size',quality_signal:['better_than_expected','as_expected'],buyer_sentiment:'positive'};
+/* fit_signal, quality_signal and buyer_sentiment are confirmed in Supabase. submission_status follows the admin queue.
+   With live data, any value the database holds that isn't listed here is added automatically (see loadLive). */
+const ASSUMED=['link_status'];
+const FITOFF=['runs_small','runs_large']; // fit tags that mean it didn't fit as expected
+const GOOD={fit_signal:'true_to_size',quality_signal:['excellent','good'],buyer_sentiment:'positive'};
 const COL={runs_small:'#993556',true_to_size:'#0F6E56',runs_large:'#534AB7',
-  better_than_expected:'#0F6E56',as_expected:'#8A9A5B',worse_than_expected:'#993556',
+  excellent:'#0F6E56',good:'#5E9B6E',fair:'#C9A24A',poor:'#993556',
   positive:'#0F6E56',neutral:'#B3A190',negative:'#993556',
   insightful:'#3C3489',actionable:'#085041',inspiring:'#9C3B1E',
   pending:'#B3A190',approved:'#0F6E56',rejected:'#A8492C',ok:'#0F6E56',broken:'#A8492C',unchecked:'#B3A190'};
@@ -386,6 +389,13 @@ async function loadLive(){
   if(out.content.some(c=>c.status==='published'))out.content=out.content.filter(c=>c.status==='published'); // only filter if that status value exists
   out.asOf=new Date().toISOString();
   out.start=[...out.profiles.map(p=>p.created_at),...out.content.map(c=>c.created_at)].sort()[0]||out.asOf;
+  const norm=v=>v==null?v:String(v).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  const pretty=k=>cap(k.replace(/_/g,' '));
+  ASSUMED.forEach(e=>{ENUMS[e]={};}); // values not shown in any form: use only what the database holds
+  const absorb=(e,rows,col)=>{rows.forEach(r=>{if(r[col]==null)return;r[col]=norm(r[col]);if(!ENUMS[e][r[col]])ENUMS[e][r[col]]=pretty(r[col]);});};
+  absorb('fit_signal',out.thread_comments,'fit');absorb('quality_signal',out.thread_comments,'quality');absorb('buyer_sentiment',out.thread_comments,'sentiment');
+  absorb('citation_keyword',out.citations,'keyword');absorb('submission_status',out.content_submissions,'status');absorb('link_status',out.content_submissions,'link_status');
+  out.content_submission_history.forEach(h=>{h.to_status=norm(h.to_status);h.from_status=norm(h.from_status);});
   out.live=true;return out;
 }
 
@@ -437,21 +447,21 @@ const SAMPLE=()=>(function(){
   // brands, brand_threads
   const brands='ABCDEFGH'.split('').map((l,i)=>({id:'b'+(i+1),name:'Brand '+l,slug:'brand-'+l.toLowerCase(),is_active:true}));
   const prod={Bottoms:['Wide-leg trouser','Straight jean','Pleated chino'],Outerwear:['Wool overshirt','Cropped trench'],Tops:['Camp shirt','Boxy tee'],Knitwear:['Merino crew','Chunky cardigan'],Footwear:['Loafer','Court sneaker']};
-  const lean={Bottoms:{fit:[.18,.42,.4],q:[.2,.55,.25]},Outerwear:{fit:[.15,.6,.25],q:[.3,.5,.2]},Tops:{fit:[.12,.48,.4],q:[.2,.5,.3]},Knitwear:{fit:[.15,.6,.25],q:[.15,.45,.4]},Footwear:{fit:[.45,.42,.13],q:[.35,.5,.15]}};
+  const lean={Bottoms:{fit:[0.10,0.42,0.48],q:[0.12,0.41,0.32,0.15]},Outerwear:{fit:[0.08,0.61,0.31],q:[0.18,0.42,0.28,0.12]},Tops:{fit:[0.04,0.50,0.46],q:[0.12,0.38,0.32,0.18]},Knitwear:{fit:[0.06,0.68,0.26],q:[0.09,0.33,0.34,0.24]},Footwear:{fit:[0.42,0.44,0.14],q:[0.21,0.44,0.26,0.09]}};
   const brand_threads=[];let tid=0;const bw=[3.2,2.6,2.2,1.6,1.2,.9,.6,.4];
   brands.forEach((b,bi)=>{const n=bi<3?3:bi<6?2:1;const ty=Object.keys(prod);for(let k=0;k<n;k++){const t=ty[(bi*2+k)%ty.length];const d=R()*40;brand_threads.push({id:'t'+(++tid),brand_id:b.id,product_name:prod[t][(bi+k)%prod[t].length],category:t,title:null,status:'open',created_at:at(d),_w:bw[bi]*(1+R())});}});
 
   // thread_comments
   const ASK=['Does this run true to size? I’m between two sizes.','How does the fabric hold up after a few washes?','Is it see-through in the lighter colour?','Worth it at full price, or wait for a sale?','Anyone tall tried this? Wondering about the length.','Does the colour match the photos?','How stiff is it out of the box?','Love the shape, thinking of getting it for work.'];
   const FIT={runs_small:['Sized up and glad I did, the shoulders are snug.','Runs small through the hips, I went one up.'],true_to_size:['Took my usual size and it fits as expected.','Fit is spot on in my normal size.'],runs_large:['Roomier than expected, I’d size down.','Big in the waist, had it taken in.']};
-  const QUAL={better_than_expected:['Heavier fabric than the photos suggest.','Stitching is really neat for the price.'],as_expected:['Quality is about what you’d expect for the price.','Fabric is fine, nothing special.'],worse_than_expected:['Started pilling after the second wash.','Thinner than I hoped.']};
+  const QUAL={excellent:['Heavier fabric than the photos suggest.','Stitching is really neat for the price.'],good:['Quality is solid for the price.','Fabric feels good.'],fair:['Fabric is fine, nothing special.','Okay quality, a bit thin.'],poor:['Started pilling after the second wash.','Seams came loose fast.']};
   const SIZES=['S','M','L','XS','XL','Medium','Small','28','30','US 8','8','M/L'],SW=[22,26,16,7,5,4,3,5,4,2,3,2];
   const thread_comments=[];let cid=0;
   for(let i=0;i<165;i++){const t=pick(brand_threads,brand_threads.map(x=>x._w));const p=pick(profiles,profiles.map(x=>meta[x.id].act));const m=meta[p.id];
     const s=Math.max(dayOf(t.created_at),m.joined);if(s>=m.last)continue;const d=s+R()*(m.last-s);
     const ver=R()<.46, lp=lean[t.category];
     const fit=ver&&R()<.88?pick(keys('fit_signal'),lp.fit):null, quality=ver&&R()<.8?pick(keys('quality_signal'),lp.q):null;
-    const bad=(fit&&fit!=='true_to_size')+(quality==='worse_than_expected')*1.5;
+    const bad=(fit&&FITOFF.includes(fit))*1+(quality==='poor')*1.5+(quality==='fair')*.5;
     const sentiment=R()<.9?(ver?pick(keys('buyer_sentiment'),[Math.max(.1,.7-.25*bad),.2,.1+.25*bad]):pick(keys('buyer_sentiment'),[.35,.55,.1])):null;
     const text=ver?[(fit?FIT[fit][Math.floor(R()*2)]:''),(quality?QUAL[quality][Math.floor(R()*2)]:'')].filter(Boolean).join(' ')||'Happy with it overall.':ASK[Math.floor(R()*ASK.length)];
     thread_comments.push({id:'tc'+(++cid),thread_id:t.id,user_id:p.id,comment_text:text,is_verified_buyer:ver,size:ver&&R()<.7?pick(SIZES,SW):null,fit,quality,sentiment,created_at:at(d)});}
@@ -549,7 +559,7 @@ function kpis(){
       ['People talking',uniq(comments().map(c=>c.user_id)).length,uniq(comments(1).map(c=>c.user_id)).length,'',null,String(uniq(comments().map(c=>c.user_id)).length),'different members'],
       ['From verified buyers',comments().filter(c=>c.is_verified_buyer).length,comments(1).filter(c=>c.is_verified_buyer).length,'#0F6E56',weekly(mine.filter(c=>c.is_verified_buyer),'created_at'),String(comments().filter(c=>c.is_verified_buyer).length),''],
       ['Questions before buying',q(0),q(1),'#534AB7',weekly(mine.filter(c=>!c.is_verified_buyer&&(c.comment_text||'').includes('?')),'created_at'),String(q(0)),''],
-      ['Positive sentiment',pos(0),pos(1),'',null,comments().filter(c=>c.sentiment).length>=MIN?pos(0)+'%':'–',`set by software · ${comments().filter(c=>c.sentiment).length} comments`],
+      ['Positive sentiment',pos(0),pos(1),'',null,comments().filter(c=>c.sentiment).length>=MIN&&goodKnown('buyer_sentiment')?pos(0)+'%':'–',`set by software · ${comments().filter(c=>c.sentiment).length} comments`],
       ['Products with threads',DATA.brand_threads.filter(t=>t.brand_id===F.brand).length,null,'',null,String(DATA.brand_threads.filter(t=>t.brand_id===F.brand).length),'all time']];
     return drawK(K);}
   const act=o=>uniq([...comments(o).map(x=>x.user_id),...cites(o).map(x=>x.cited_by),...ups(o).map(x=>x.user_id),...sessions(o).map(x=>x.user_id)]).length;
@@ -572,7 +582,7 @@ function insights(){
     // 1. Bought it: the product with the most buyer answers
     const prods=DATA.brand_threads.filter(t=>t.brand_id===F.brand).map(t=>{const v=cm.filter(c=>c.thread_id===t.id&&c.is_verified_buyer);return {t,v,fit:v.filter(c=>c.fit),q:v.filter(c=>c.quality)};}).sort((a,b)=>b.fit.length-a.fit.length);
     const top=prods.find(p=>p.fit.length>=MIN);
-    if(top){const tts=top.fit.filter(c=>c.fit==='true_to_size').length;const off=keys('fit_signal').filter(k=>k!=='true_to_size').map(k=>[k,top.fit.filter(c=>c.fit===k).length]).sort((a,b)=>b[1]-a[1])[0];
+    if(top){const tts=top.fit.filter(c=>c.fit==='true_to_size').length;const off=FITOFF.map(k=>[k,top.fit.filter(c=>c.fit===k).length]).sort((a,b)=>b[1]-a[1])[0];
       const qm=top.q.length>=MIN?keys('quality_signal').map(k=>[k,top.q.filter(c=>c.quality===k).length]).sort((a,b)=>b[1]-a[1])[0]:null;
       out.push(card('bought','Bought it',`<b>${top.t.product_name}</b>: ${tts} of ${top.fit.length} buyers say true to size${off[1]?`, ${off[1]} ${off[1]===1?'says':'say'} it ${L('fit_signal',off[0]).toLowerCase()}`:''}.${qm?` Quality: mostly <b>${L('quality_signal',qm[0]).toLowerCase()}</b> (${qm[1]} of ${top.q.length}).`:''}`,`${top.v.length} verified buyers on this product`,'<code>thread_comments.fit</code> and <code>quality</code> where <code>is_verified_buyer</code> is true, for this product’s thread.'));}
     else{const n=Math.max(0,...prods.map(p=>p.fit.length));out.push(card('bought','Bought it',`Not enough buyer answers on any one product yet (${n} of ${MIN}). Buyers answer fit and quality when they post with a verified purchase.`,`${cm.filter(c=>c.is_verified_buyer).length} verified buyer comments`,'<code>thread_comments</code> where <code>is_verified_buyer</code> is true.'));}
@@ -628,11 +638,11 @@ function mProducts(el){
   const cm=comments();
   let rows=DATA.brand_threads.filter(t=>t.brand_id===F.brand).map(t=>{const r=cm.filter(c=>c.thread_id===t.id),v=r.filter(c=>c.is_verified_buyer),f=v.filter(c=>c.fit),q=v.filter(c=>c.quality),s=r.filter(c=>c.sentiment),d=r.filter(c=>!c.is_verified_buyer);
     const th=THEMES.map(x=>[x[1],d.filter(c=>themesOf(c.comment_text).includes(x[0])).length]).sort((a,b)=>b[1]-a[1])[0];
-    return {t,n:r.length,v:v.length,tts:f.length>=MIN?pct(f.filter(c=>c.fit==='true_to_size').length,f.length):null,q:q.length>=MIN?pct(q.filter(c=>isGood('quality_signal',c.quality)).length,q.length):null,pos:s.length>=MIN?pct(s.filter(c=>c.sentiment==='positive').length,s.length):null,d:d.length,top:d.length>=MIN&&th[1]?th[0]:null,since:Math.floor((NOW-new Date(t.created_at))/DAY)};});
+    return {t,n:r.length,v:v.length,tts:f.length>=MIN?pct(f.filter(c=>c.fit==='true_to_size').length,f.length):null,q:q.length>=MIN&&goodKnown('quality_signal')?pct(q.filter(c=>isGood('quality_signal',c.quality)).length,q.length):null,pos:s.length>=MIN&&goodKnown('buyer_sentiment')?pct(s.filter(c=>c.sentiment==='positive').length,s.length):null,d:d.length,top:d.length>=MIN&&th[1]?th[0]:null,since:Math.floor((NOW-new Date(t.created_at))/DAY)};});
   rows.sort((a,b)=>sortP.d*((a[sortP.k]??-1)-(b[sortP.k]??-1)));
   const na='<span class="sub">fewer than '+MIN+'</span>';
   el.innerHTML=head(el,'Your products','Each product thread. Click a column to sort.')+
-   (rows.length?`<div class="scroll"><table><thead><tr><th>Product</th><th class="r" data-s="since">Thread started</th><th class="r" data-s="n">Comments</th><th class="r" data-s="v">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality as expected or better</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th><th class="r" data-s="d">Still deciding</th><th>They ask about</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.t.product_name}</b><span class="sub">${r.t.category}</span></td><td class="r num">${r.since}d ago</td><td class="r num">${r.n}</td><td class="r num">${r.v}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':na}</td><td class="r num">${r.pos!=null?r.pos+'%':na}</td><td class="r num">${r.d}</td><td>${r.top?`<span class="tag" style="background:#F3F0EB;color:#5A4A40">${r.top}</span>`:na}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No product threads for this brand yet. A thread starts when a member picks your brand and product.</div>')+
+   (rows.length?`<div class="scroll"><table><thead><tr><th>Product</th><th class="r" data-s="since">Thread started</th><th class="r" data-s="n">Comments</th><th class="r" data-s="v">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality good or excellent</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th><th class="r" data-s="d">Still deciding</th><th>They ask about</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.t.product_name}</b><span class="sub">${r.t.category}</span></td><td class="r num">${r.since}d ago</td><td class="r num">${r.n}</td><td class="r num">${r.v}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':goodKnown('quality_signal')?na:'–'}</td><td class="r num">${r.pos!=null?r.pos+'%':goodKnown('buyer_sentiment')?na:'–'}</td><td class="r num">${r.d}</td><td>${r.top?`<span class="tag" style="background:#F3F0EB;color:#5A4A40">${r.top}</span>`:na}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No product threads for this brand yet. A thread starts when a member picks your brand and product.</div>')+
    `<div class="n">Percentages need at least ${MIN} answers on that product, so no single person sets a number</div>`;
   el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortP={k:th.dataset.s,d:sortP.k===th.dataset.s?-sortP.d:-1};mProducts(el);});
 }
@@ -712,18 +722,19 @@ const THEMES=[
   ['price','Price & value',/\b(price|priced|worth|sale|expensive|cheap|cost|pay)\b|\$/i,'#BA7517'],
   ['look','Look & styling',/\b(wear|wearing|style|styling|outfit|pair|work|occasion|colou?r|photos?|look)\b/i,'#993556']];
 const themesOf=t=>THEMES.filter(x=>x[2].test(t||'')).map(x=>x[0]);
+const goodKnown=e=>[].concat(GOOD[e]).some(k=>k in ENUMS[e]);
 const isGood=(e,v)=>[].concat(GOOD[e]).includes(v);
 let sortB={k:'n',d:-1};
 function mBrands(el){
   const cm=comments(0,{brand:'all'}),cp=comments(1,{brand:'all'});
-  const share=(r,e)=>{const a=r.filter(c=>c[e]);return a.length>=MIN?pct(a.filter(c=>isGood(e==='fit'?'fit_signal':e==='quality'?'quality_signal':'buyer_sentiment',c[e])).length,a.length):null;};
+  const share=(r,e)=>{const a=r.filter(c=>c[e]);const en=e==='fit'?'fit_signal':e==='quality'?'quality_signal':'buyer_sentiment';if(!goodKnown(en))return null;return a.length>=MIN?pct(a.filter(c=>isGood(e==='fit'?'fit_signal':e==='quality'?'quality_signal':'buyer_sentiment',c[e])).length,a.length):null;};
   let rows=DATA.brands.map(b=>{const r=cm.filter(c=>brandOf(c.thread_id)===b.id),p=cp.filter(c=>brandOf(c.thread_id)===b.id);
     return {b,products:DATA.brand_threads.filter(t=>t.brand_id===b.id).length,n:r.length,prev:p.length,people:uniq(r.map(c=>c.user_id)).length,ver:r.length>=MIN?pct(r.filter(c=>c.is_verified_buyer).length,r.length):null,tts:share(r,'fit'),q:share(r,'quality'),pos:share(r,'sentiment')};}).filter(r=>r.n||r.prev);
   rows.sort((a,b)=>sortB.d*((a[sortB.k]??-1)-(b[sortB.k]??-1)));
   const na='<span class="sub">fewer than '+MIN+'</span>';
   el.innerHTML=head(el,'Brands by thread activity','Every brand with comments in range. Click a column to sort.')+
-   `<div class="scroll"><table><thead><tr><th>Brand</th><th class="r" data-s="products">Products</th><th class="r" data-s="n">Comments</th><th class="r" data-s="people">People</th><th class="r" data-s="ver">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality as expected or better</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th></tr></thead><tbody>
-   ${rows.map(r=>{const [cl,t]=delta(r.n,r.prev);return `<tr${F.brand===r.b.id?' style="outline:2px solid #C85C3A;outline-offset:-2px"':''}><td><b>${r.b.name}</b></td><td class="r num">${r.products}</td><td class="r num">${r.n} <span class="${cl}" style="font-size:11px">${t}</span></td><td class="r num">${r.people}</td><td class="r num">${r.ver!=null?r.ver+'%':na}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':na}</td><td class="r num">${r.pos!=null?r.pos+'%':na}</td></tr>`;}).join('')}
+   `<div class="scroll"><table><thead><tr><th>Brand</th><th class="r" data-s="products">Products</th><th class="r" data-s="n">Comments</th><th class="r" data-s="people">People</th><th class="r" data-s="ver">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality good or excellent</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th></tr></thead><tbody>
+   ${rows.map(r=>{const [cl,t]=delta(r.n,r.prev);return `<tr${F.brand===r.b.id?' style="outline:2px solid #C85C3A;outline-offset:-2px"':''}><td><b>${r.b.name}</b></td><td class="r num">${r.products}</td><td class="r num">${r.n} <span class="${cl}" style="font-size:11px">${t}</span></td><td class="r num">${r.people}</td><td class="r num">${r.ver!=null?r.ver+'%':na}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':goodKnown('quality_signal')?na:'–'}</td><td class="r num">${r.pos!=null?r.pos+'%':goodKnown('buyer_sentiment')?na:'–'}</td></tr>`;}).join('')}
    </tbody></table></div><div class="n">${rows.length} brands · ${cm.length} comments in range · each percentage needs at least ${MIN} answers</div>`;
   el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortB={k:th.dataset.s,d:sortB.k===th.dataset.s?-sortB.d:-1};mBrands(el);});
 }
@@ -776,10 +787,11 @@ function mBench(el){
   const cm=comments(0,{brand:'all'}).filter(inScope);
   const ans=(rs,col)=>rs.filter(c=>c.is_verified_buyer&&c[col]);
   const M=[['tts','True to size',true,rs=>ans(rs,'fit'),c=>c.fit==='true_to_size','<code>fit</code> = true_to_size, verified buyers'],
-    ['q','Quality as expected or better',true,rs=>ans(rs,'quality'),c=>isGood('quality_signal',c.quality),'<code>quality</code> = better_than_expected or as_expected, verified buyers'],
+    ['q','Quality good or excellent',true,rs=>ans(rs,'quality'),c=>isGood('quality_signal',c.quality),'<code>quality</code> = excellent or good, verified buyers'],
     ['pos','Positive sentiment (set by software)',true,rs=>rs.filter(c=>c.sentiment),c=>c.sentiment==='positive','<code>sentiment</code> = positive, set by software from each comment'],
     ['ver','Comments from verified buyers',true,rs=>rs,c=>c.is_verified_buyer,'<code>is_verified_buyer</code> = true, all comments'],
     ['small','Runs small',false,rs=>ans(rs,'fit'),c=>c.fit==='runs_small','<code>fit</code> = runs_small, verified buyers']];
+  const NEED={q:'quality_signal',pos:'buyer_sentiment'};for(let i=M.length-1;i>=0;i--){if(NEED[M[i][0]]&&!goodKnown(NEED[M[i][0]]))M.splice(i,1);}
   const per=DATA.brands.map(b=>{const rs=cm.filter(c=>brandOf(c.thread_id)===b.id);const o={b,n:rs.length};M.forEach(([k,,,base,hit])=>{const d=base(rs);o[k]={hit:d.filter(hit).length,of:d.length,v:d.length>=MIN?d.filter(hit).length/d.length:null};});return o;}).filter(o=>o.n);
   const me=per.find(p=>p.b.id===F.brand)||{n:0};const others=per.filter(p=>p.b.id!==F.brand);
   const fmt=x=>x.v!=null?Math.round(x.v*100)+'%':'<span class="sub" style="display:inline">'+x.hit+'/'+x.of+'</span>';
@@ -866,7 +878,7 @@ const DICT=[
  ['words2','In their words','Latest comments as written, with their answers','thread_comments.comment_text','No names or usernames shown.',['words','mkt']],
  ['next','Not captured yet','Questions with no column today','–','See “What Hued doesn’t capture”.',['hes']],
  ['bench','Brand vs market','A brand’s rates against the median of every other brand, by default in the same product types; the card lists every brand in the market and its numbers','thread_comments (fit, quality, sentiment, is_verified_buyer) → brand_threads (brand_id, category) → brands','Market = other brands on Hued, not outside sales data. Median across brands, each needs 5+ answers. pilot_partners has no brand link, so the partner picks their brand.',['merch','pd','mkt','sale']],
- ['review','Review outcomes','Approved, sent back, waiting','content_submissions.status','Status values assumed until confirmed.',['expert','sale']],
+ ['review','Review outcomes','Approved, sent back, waiting','content_submissions.status','Pending, approved and rejected, as in the admin queue.',['expert','sale']],
  ['checks','Review checks','Category and helpfulness checks, rights, recategorized','content_submissions.category_check_passed, helpfulness_check_passed, rights_confirmed, original_category','',['expert']],
  ['speed','Time to decision','Median hours, share within 48 hours','content_submissions.submitted_at, reviewed_at','',['expert']],
  ['reasons','Why pieces were sent back','Reviewer reasons from the log','content_submission_history.reason_code → admin_review_reasons.label','',['expert','sale']],
@@ -892,7 +904,7 @@ function drawer(focus){
   ${DICT.filter(([id])=>!bv||!TEAMONLY.has(id)).map(([id,n,what,src,note,off])=>`<tr id="dk-${id}"${focus===id?' class="hl"':''}><td><b>${n}</b><span class="sub">${what}</span></td><td><code>${src}</code></td><td>${note||'–'}</td><td>${off.map(of).join('')}</td></tr>`).join('')}
   </tbody></table></div>
   ${bv?'':`<h4>Option lists</h4>
-  <div class="scroll"><table class="dict"><tbody>${Object.entries(ENUMS).map(([e,v])=>`<tr><td><code>${e}</code></td><td>${Object.keys(v).map(k=>`<code>${k}</code>`).join(' ')}</td><td>${ASSUMED.includes(e)?'<span class="dv">Assumed, to confirm</span>':'<span class="ok">Confirmed</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="dict"><tbody>${Object.entries(ENUMS).map(([e,v])=>`<tr><td><code>${e}</code></td><td>${Object.keys(v).map(k=>`<code>${k}</code>`).join(' ')}</td><td>${ASSUMED.includes(e)?'<span class="dv">Not shown in any form; filled from what the database holds</span>':'<span class="ok">From the wireframes</span>'}</td></tr>`).join('')}</tbody></table></div>
 `}${bv?'':`<h4>Captured but not shown yet</h4>
   <div class="nocap">${UNUSED.map(([a,b])=>`<div><b><code>${a}</code></b>${b}</div>`).join('')}</div>
 `}<h4>What Hued doesn’t capture</h4>
