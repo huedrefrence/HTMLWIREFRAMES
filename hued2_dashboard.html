@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hued · B2B Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#F3F0EB;--card:#FFF;--line:#E7E1D8;--ink:#2C1810;--ink-2:#5A4A40;--mute:#857466;--faint:#B3A190;--accent:#C85C3A;--side:#21150F;
+  --up:#0F6E56;--down:#A8492C;--c1:#534AB7;--c2:#0F6E56;--c3:#BA7517;--c4:#993556;--c5:#3B6D11;--c6:#444441;--c7:#712B13;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,select{font-family:inherit;}
+.num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;}
+
+/* shell */
+.app{display:grid;grid-template-columns:216px 1fr;min-height:100vh;}
+.side{background:var(--side);color:#E9DFD3;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;}
+.logo{display:flex;align-items:center;gap:9px;padding:2px 6px;text-decoration:none;color:#FFF;}
+.logo svg{width:22px;height:27px;}
+.logo b{font-family:'Playfair Display',serif;font-size:21px;}
+.logo small{font-size:10px;letter-spacing:.14em;color:#F0997B;font-weight:700;margin-top:4px;}
+.side nav{display:flex;flex-direction:column;gap:2px;}
+.side nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;color:#CDBDAE;text-decoration:none;font-size:13.5px;font-weight:500;}
+.side nav a:hover{background:rgba(255,255,255,.06);color:#FFF;}
+.side nav a.on{background:rgba(240,153,123,.14);color:#FFF;}
+.side nav a i{width:7px;height:8px;background:#5E4A3E;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
+.side nav a.on i{background:#F0997B;}
+.side .foot{margin-top:auto;font-size:11.5px;color:#9C8A7B;line-height:1.5;padding:0 6px;}
+.side .foot a{color:#CDBDAE;}
+
+.main{min-width:0;}
+.top{position:sticky;top:0;z-index:30;background:rgba(243,240,235,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.top h1{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;letter-spacing:-.02em;margin-right:auto;}
+.top h1 span{font-family:'DM Sans',sans-serif;font-size:12.5px;color:var(--mute);font-weight:400;margin-left:8px;letter-spacing:0;}
+.seg{display:flex;background:#FFF;border:1px solid var(--line);border-radius:7px;overflow:hidden;}
+.seg button{border:none;background:none;padding:7px 11px;font-size:12.5px;font-weight:500;color:var(--ink-2);cursor:pointer;}
+.seg button.on{background:var(--ink);color:#FFF;}
+.sel{border:1px solid var(--line);background:#FFF;border-radius:7px;padding:7px 10px;font-size:12.5px;color:var(--ink);}
+.btn{border:1px solid var(--line);background:#FFF;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center;}
+.btn.dk{background:var(--ink);color:#FFF;border-color:var(--ink);}
+.sample{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A4A0C;background:#FBF1DE;border-radius:5px;padding:5px 8px;}
+
+.content{padding:20px 24px 80px;display:flex;flex-direction:column;gap:14px;}
+.sect{scroll-margin-top:70px;}
+.st{display:flex;align-items:baseline;gap:12px;margin:14px 0 10px;}
+.st h2{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;letter-spacing:-.01em;}
+.st p{font-size:12.5px;color:var(--mute);}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;}
+.s3{grid-column:span 3;}.s4{grid-column:span 4;}.s5{grid-column:span 5;}.s6{grid-column:span 6;}.s7{grid-column:span 7;}.s8{grid-column:span 8;}.s12{grid-column:span 12;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;}
+.ch{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;}
+.ch h3{font-size:13.5px;font-weight:700;letter-spacing:.01em;line-height:1.3;}
+.ch p{font-size:12px;color:var(--mute);}
+.ch .src{margin-left:auto;border:none;background:var(--bg);border-radius:5px;font-size:11px;color:var(--mute);padding:3px 7px;cursor:pointer;white-space:nowrap;}
+.ch .src:hover{background:var(--ink);color:#FFF;}
+.n{font-size:11.5px;color:var(--faint);margin-top:8px;}
+.empty{font-size:12.5px;color:var(--faint);padding:14px 0;text-align:center;}
+
+.ticker2{background:#2C1810;border-radius:12px;padding:14px 18px;color:#F5F0E8;}
+.tick-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.tick-title{font-size:13px;font-weight:700;letter-spacing:.01em;}
+.live{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#F0997B;}
+.tsrc{margin-left:auto;background:rgba(255,255,255,.08)!important;color:#CDBDAE!important;border:none;border-radius:5px;font-size:11px;padding:3px 7px;cursor:pointer;}
+.tick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.ti{background:rgba(255,255,255,.06);border-radius:8px;padding:12px 14px;min-width:0;}
+.ti-name{font-size:14.5px;font-weight:700;color:#FFF;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ti-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.08);color:#CDBDAE;}
+.ti-badge.up,.ti-badge.new{background:rgba(240,153,123,.18);color:#F0997B;}
+.ti-badge.flat{background:rgba(93,202,165,.15);color:#5DCAA5;}
+.ti-badge.down{background:rgba(255,255,255,.08);color:#B3A190;}
+.ti-vol{font-size:12px;color:#B3A190;margin-top:8px;}
+.ti-mom{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;color:#F5F0E8;}
+.ti-mom.up,.ti-mom.new{color:#F0997B;}.ti-mom.flat{color:#5DCAA5;}.ti-mom.down{color:#B3A190;}
+.tick-foot{font-size:11.5px;color:#9C8A7B;margin-top:10px;}
+/* ticker */
+.ticker{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.ticker::-webkit-scrollbar{display:none;}
+.tk{flex-shrink:0;background:#FFF;border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:10px;}
+.tk small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700;}
+.tk b{font-size:13.5px;}
+.tk em{font-style:normal;font-size:12.5px;font-weight:700;}
+.up{color:var(--up);}.down{color:var(--down);}.flat{color:var(--mute);}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;}
+.kpi{background:#FFF;border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+.kpi span{font-size:12px;color:var(--mute);font-weight:500;}
+.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:2px;}
+.kpi .d{font-size:12px;font-weight:700;}
+.kpi svg{display:block;width:100%;height:28px;margin-top:6px;}
+
+/* insights */
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.in{background:var(--ink);color:#F5F0E8;border-radius:10px;padding:14px 16px;}
+.in small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#F0997B;font-weight:700;}
+.in p{font-size:14.5px;line-height:1.45;margin-top:6px;}
+.in p b{color:#FFF;}
+.in span{display:block;font-size:11.5px;color:#B3A190;margin-top:8px;}
+.in .in-h{display:flex;align-items:center;gap:8px;}
+.in .from{color:#CDBDAE;line-height:1.45;border-top:1px solid rgba(255,255,255,.1);padding-top:8px;margin-top:10px;}
+.in .from b{color:#F5F0E8;font-weight:600;}
+.in{display:flex;flex-direction:column;}
+.in p{flex:1;}
+
+/* bars, legends, tables */
+.hb{display:grid;grid-template-columns:minmax(0,130px) 1fr 74px;gap:10px;align-items:center;padding:4px 0;font-size:12.5px;}
+.rr{padding:3px 0;font-size:12.5px;color:var(--ink-2);}
+.hb .l{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hb .t{height:10px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.hb .t i{display:block;height:100%;border-radius:3px;}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+.hb .v small{font-weight:400;color:var(--faint);margin-left:4px;}
+.stk{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--bg);}
+.stk i{height:100%;}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--mute);margin-bottom:8px;}
+.lg span{display:inline-flex;align-items:center;gap:5px;}
+.lg i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;}
+th.r,td.r{text-align:right;}
+td{padding:8px;border-bottom:1px solid #F1ECE5;vertical-align:middle;}
+tr:hover td{background:#FBF9F6;}
+td .sub{display:block;font-size:11px;color:var(--faint);}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:600;}
+.scroll{overflow-x:auto;}
+.donut{display:flex;align-items:center;gap:16px;}
+.donut svg{width:84px;height:84px;flex-shrink:0;}
+.donut{flex-wrap:wrap;}
+.donut>div{min-width:150px;}
+.donut .hb{grid-template-columns:minmax(0,1fr) auto;}
+.donut .hb .l{overflow:visible;}
+
+/* benchmark */
+.bm{display:grid;grid-template-columns:minmax(0,170px) 1fr 120px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #F1ECE5;font-size:12.5px;}
+.bm:last-child{border-bottom:none;}
+.bm .rail{position:relative;height:10px;background:var(--bg);border-radius:5px;}
+.bm .rail i{position:absolute;top:-3px;width:3px;height:16px;background:var(--faint);border-radius:2px;}
+.bm .rail b{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid #FFF;box-shadow:0 0 0 1px var(--line);}
+.bm .v{text-align:right;}
+.bm .v small{display:block;color:var(--faint);font-size:11px;}
+
+/* chart */
+.chart svg{width:100%;height:220px;display:block;}
+.chart text{font-family:'DM Sans',sans-serif;font-size:10.5px;fill:#857466;}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(33,21,15,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;}
+.scrim.on{opacity:1;pointer-events:auto;}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(760px,100%);background:#FFF;z-index:90;transform:translateX(104%);transition:transform .3s ease;overflow-y:auto;box-shadow:-20px 0 60px rgba(33,21,15,.2);}
+.drawer.on{transform:none;}
+.dh{position:sticky;top:0;background:#FFF;border-bottom:1px solid var(--line);padding:16px 22px;display:flex;gap:12px;align-items:flex-start;z-index:2;}
+.dh h2{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;}
+.dh p{font-size:12.5px;color:var(--mute);}
+.dh .x{margin-left:auto;border:1px solid var(--line);background:#FFF;border-radius:7px;width:34px;height:34px;cursor:pointer;font-size:16px;flex-shrink:0;}
+.db{padding:14px 22px 60px;}
+.db h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;}
+.dict td{vertical-align:top;font-size:12.5px;}
+.dict code{font-family:'Space Mono',monospace;font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px;}
+.dict tr.hl td{background:#FDF3EE;}
+.ok{color:var(--up);font-weight:700;}.dv{color:#7A4A0C;font-weight:700;}.no{color:var(--down);font-weight:700;}
+.of{display:inline-block;font-size:10.5px;padding:2px 6px;border-radius:4px;margin:1px 3px 1px 0;background:var(--ink);color:#FFF;}
+.of.t{background:var(--bg);color:var(--ink-2);}
+.nocap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.nocap div{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink-2);}
+.nocap b{display:block;color:var(--ink);font-size:13px;}
+
+.mnav{display:none;}
+@media (max-width:1180px){.tick-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.kpis{grid-template-columns:repeat(3,minmax(0,1fr));}.s3{grid-column:span 6;}.s4,.s5,.s7,.s8{grid-column:span 12;}.s6{grid-column:span 12;}.ins{grid-template-columns:1fr;}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;}.side{display:none;}
+  .mnav{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:var(--side);scrollbar-width:none;}
+  .mnav a{flex-shrink:0;color:#CDBDAE;font-size:12.5px;text-decoration:none;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.06);}
+  .top{padding:10px 14px;position:static;}.top h1 span{display:none;}
+  .content{padding:14px 12px 60px;}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .s3{grid-column:span 12;}
+  .nocap{grid-template-columns:1fr;}
+  .bm{grid-template-columns:minmax(0,110px) 1fr 84px;}
+}
+.ksub{font-size:11.5px;color:var(--faint);margin-top:12px;line-height:1.3;}
+.quote{padding:9px 0;border-bottom:1px solid #F1ECE5;}
+.quote:last-of-type{border-bottom:none;}
+.quote p{font-size:13.5px;color:var(--ink);margin-bottom:5px;}
+.quote .tag{margin-right:4px;}
+.nextl{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.nextl li{background:var(--bg);border-radius:7px;padding:8px 10px;font-size:12.5px;}
+.nextl b{display:block;font-size:13px;}
+.nextl span{color:var(--mute);font-size:12px;}
+.n code,.in code,.mk code{font-family:'Space Mono',monospace;font-size:10.5px;}
+.in code{background:rgba(255,255,255,.08);padding:0 4px;border-radius:3px;color:#F5F0E8;}
+.rr .rrh{display:flex;justify-content:space-between;gap:10px;margin-bottom:3px;}
+.rr .rrh .num{font-size:12px;color:var(--mute);white-space:nowrap;}
+.rr>.t{display:block;height:10px;background:var(--bg);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.rr>.t i{display:block;height:100%;border-radius:3px;}
+.top h1{display:flex;flex-direction:column;line-height:1.2;}
+.top h1 span{margin-left:0;margin-top:2px;}
+.mkt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 8px;font-size:12.5px;color:var(--mute);}
+.mkt .seg button{white-space:nowrap;}
+.bm .v small{white-space:nowrap;}
+.bm{grid-template-columns:minmax(0,170px) 1fr 190px;}
+.mk{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;}
+.mk summary{font-size:13px;font-weight:700;cursor:pointer;}
+.mk p{font-size:12.5px;color:var(--ink-2);margin:6px 0 8px;max-width:900px;}
+@media (max-width:820px){.bm{grid-template-columns:minmax(0,96px) 1fr 104px;}.bm .v small{white-space:normal;}.mkt .seg{flex-wrap:wrap;}}
+body.scope-brand [data-scope="all"],body.scope-all [data-scope="brand"]{display:none!important;}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);font-weight:600;}
+.scopehead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px;}
+.scopehead h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;letter-spacing:-.02em;}
+.scopehead p{font-size:12.5px;color:var(--mute);}
+.livebadge{background:#E1F5EE!important;color:#085041!important;}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.split .col{background:#FBF9F6;border:1px solid #F1ECE5;border-radius:9px;padding:12px 14px;min-width:0;}
+.split .colh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;}
+.split .colh b{font-size:15px;}
+.split .colh span{font-size:12px;color:var(--mute);}
+.split .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:8px 0 5px;}
+.split .lab small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint);margin-left:4px;}
+.split .stk{height:12px;}
+.lg.sm{margin:5px 0 0;font-size:11px;gap:8px;}
+.split .q{font-size:13px;color:var(--ink);padding:6px 0;border-top:1px solid #F1ECE5;}
+.split .q span{display:block;font-size:11px;color:var(--faint);margin-top:2px;}
+.split .sub{font-size:12px;color:var(--faint);}
+@media (max-width:820px){.split{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <a class="logo" href="hued_01_landing.html"><svg id="mark" viewBox="0 0 100 120"></svg><b>Hued</b><small>B2B</small></a>
+  <nav id="snav">
+    <a href="#overview" class="on"><i></i>Overview</a>
+    <a href="#threads"><i></i>Brand Threads</a>
+    <a href="#benchmark" data-scope="brand"><i></i>Brand vs market</a>
+    <a href="#hub" data-scope="all"><i></i>Knowledge Hub</a>
+    <a href="#pipeline" data-scope="all"><i></i>Content pipeline</a>
+    <a href="#" id="navDict"><i></i>Data dictionary</a>
+  </nav>
+  <div class="foot"><span id="whoami">Signed in as Pilot Partner</span><br><a href="hued_14_dashboard_login.html">Pilot offer</a> · <a href="index.html">All pages</a></div>
+</aside>
+
+<div class="main">
+  <div class="mnav"><a href="#overview">Overview</a><a href="#threads">Brand Threads</a><a href="#benchmark" data-scope="brand">Brand vs market</a><a href="#hub" data-scope="all">Knowledge Hub</a><a href="#pipeline" data-scope="all">Pipeline</a><a href="#" id="mDict">Data dictionary</a></div>
+  <div class="top">
+    <h1>Fashion Dashboard<span id="asof"></span></h1>
+    <span class="sample" id="srcBadge" title="Generated sample rows in the exact shape of Hued's live tables">Sample data</span>
+    <div class="seg" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div>
+    <label class="scope" id="scopeWrap"><span>View</span><select class="sel" id="fBrand" aria-label="View"></select></label>
+    <select class="sel" id="fCat" aria-label="Category" data-scope="all"></select>
+    <button class="btn" id="exp">Export CSV</button>
+    <button class="btn dk" id="dict">Data dictionary</button>
+  </div>
+
+  <div class="content">
+    <section class="sect" id="overview">
+      <div class="scopehead" id="scopehead"></div>
+      <div class="ins" id="ins"></div>
+      <div style="height:12px"></div>
+      <div class="kpis" id="kpis"></div>
+      <div style="height:12px"></div>
+      <div class="g"><div class="card s12" data-m="split"></div></div>
+      <div style="height:12px"></div>
+      <div class="ticker2" id="ticker"></div>
+    </section>
+
+    <section class="sect" id="threads">
+      <div class="st"><h2>Brand Threads</h2><p id="threadsSub"></p></div>
+      <div class="g">
+        <div class="card s12" data-m="products" data-scope="brand"></div>
+        <div class="card s12" data-m="brands" data-scope="all"></div>
+        <div class="card s6" data-m="bycat"></div>
+        <div class="card s6" data-m="bysize"></div>
+        <div class="card s8" data-m="words2"></div>
+        <div class="card s4" data-m="next"></div>
+      </div>
+    </section>
+
+    <section class="sect" id="benchmark" data-scope="brand">
+      <div class="st"><h2>Brand vs market</h2><p>Your comments next to every other brand’s in the same product types, using the same fit, quality and sentiment answers.</p></div>
+      <div class="g"><div class="card s12" data-m="bench"></div></div>
+    </section>
+
+    <section class="sect" id="hub" data-scope="all">
+      <div class="st"><h2>Knowledge Hub</h2><p>What people read, how long they stay, and what they cite.</p></div>
+      <div class="g">
+        <div class="card s6" data-m="reading"></div>
+        <div class="card s6" data-m="taking"></div>
+        <div class="card s12" data-m="catperf"></div>
+        <div class="card s4" data-m="words"></div>
+        <div class="card s4" data-m="interest"></div>
+        <div class="card s4" data-m="roles"></div>
+        <div class="card s8" data-m="topcontent"></div>
+        <div class="card s4" data-m="sources"></div>
+      </div>
+    </section>
+
+    <section class="sect" id="pipeline" data-scope="all">
+      <div class="st"><h2>Content pipeline</h2><p>Every hub piece is reviewed by a person and every decision is logged. Approvals are never for sale.</p></div>
+      <div class="g">
+        <div class="card s4" data-m="review"></div>
+        <div class="card s4" data-m="checks"></div>
+        <div class="card s4" data-m="speed"></div>
+        <div class="card s6" data-m="reasons"></div>
+        <div class="card s6" data-m="links"></div>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh"><div><h2>Data dictionary</h2><p>Every module, the exact table and column it reads, and what Hued doesn’t capture yet.</p></div><button class="x" id="dx" aria-label="Close">✕</button></div>
+  <div class="db" id="db"></div>
+</aside>
+
+<script>
+/* ============================================================
+   0. Logo
+   ============================================================ */
+const LOGO=[[0,0,'#65E57E'],[0,1,'#5ACCB6'],[-2,1,'#C47EA8'],[-2,2,'#F27A5D'],[-1,2,'#A586D1'],[-3,3,'#F9AA31'],[-1,3,'#6AB0E5'],[-3,4,'#F5E322']];
+(function(){const P=26,RH=P*Math.sqrt(3)/2,W=24,H=W*2/Math.sqrt(3);const pts=LOGO.map(([q,r])=>({x:P*(q+r/2),y:RH*r}));const mx=Math.min(...pts.map(p=>p.x)),my=Math.min(...pts.map(p=>p.y));const m=document.getElementById('mark');
+  m.setAttribute('viewBox',`${-W/2-1} ${-H/2-1} ${Math.max(...pts.map(p=>p.x))-mx+W+2} ${Math.max(...pts.map(p=>p.y))-my+H+2}`);
+  m.innerHTML=LOGO.map(([q,r,c],i)=>{const x=pts[i].x-mx,y=pts[i].y-my;return `<polygon points="${[[0,-H/2],[W/2,-H/4],[W/2,H/4],[0,H/2],[-W/2,H/4],[-W/2,-H/4]].map(([a,b])=>`${(x+a).toFixed(1)},${(y+b).toFixed(1)}`).join(' ')}" fill="${c}"/>`;}).join('');})();
+
+/* ============================================================
+   1. Option lists (Postgres enums). Swap values here and every module follows.
+      citation_keyword is confirmed from the live pages. The others are
+      ASSUMED until the real enum values are confirmed (see Data dictionary).
+   ============================================================ */
+const ENUMS={
+  fit_signal:{runs_small:'Runs small',true_to_size:'True to size',runs_large:'Runs large'},
+  quality_signal:{better_than_expected:'Better than expected',as_expected:'As expected',worse_than_expected:'Worse than expected'},
+  buyer_sentiment:{positive:'Positive',neutral:'Neutral',negative:'Negative'},
+  citation_keyword:{insightful:'Insightful',actionable:'Actionable',inspiring:'Inspiring'},
+  submission_status:{pending:'Waiting',approved:'Approved',rejected:'Sent back'},
+  link_status:{ok:'Link works',broken:'Broken link',unchecked:'Not checked yet'}
+};
+const ASSUMED=['fit_signal','quality_signal','buyer_sentiment','submission_status','link_status'];
+const GOOD={fit_signal:'true_to_size',quality_signal:['better_than_expected','as_expected'],buyer_sentiment:'positive'};
+const COL={runs_small:'#993556',true_to_size:'#0F6E56',runs_large:'#534AB7',
+  better_than_expected:'#0F6E56',as_expected:'#8A9A5B',worse_than_expected:'#993556',
+  positive:'#0F6E56',neutral:'#B3A190',negative:'#993556',
+  insightful:'#3C3489',actionable:'#085041',inspiring:'#9C3B1E',
+  pending:'#B3A190',approved:'#0F6E56',rejected:'#A8492C',ok:'#0F6E56',broken:'#A8492C',unchecked:'#B3A190'};
+const CITEBG={insightful:'#EEEDFE',actionable:'#E1F5EE',inspiring:'#FBE9E3'};
+const PALETTE=['#534AB7','#0F6E56','#BA7517','#993556','#3B6D11','#444441','#712B13','#1E6FA0','#8A6D3B','#5B5B8F'];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const L=(e,v)=>(ENUMS[e]&&ENUMS[e][v])||v;
+const keys=e=>Object.keys(ENUMS[e]);
+
+/* ============================================================
+   2. DATA: sample rows in the exact shape of Hued's live Supabase tables.
+      Replace this block with query results; table and column names match.
+   ============================================================ */
+/* ------------------------------------------------------------
+   LIVE DATA. Fill in to read straight from Supabase. Leave blank to see sample rows.
+   Use a read-only key whose row-level security limits each pilot partner to their own
+   brand's rows (pilot_partners.brand_id). Never put the service-role key in this page.
+   ------------------------------------------------------------ */
+const CONFIG={supabaseUrl:'',supabaseKey:''};
+const TABLES={
+  categories:'id,slug,display_name,sort_order,is_active',
+  profiles:'id,contributor_role,onboarding_completed,created_at',
+  user_categories:'user_id,category_id,created_at',
+  content:'id,title,content_type,category_id,source,source_creator_name,creator_id,status,created_at,source_views',
+  content_views:'content_id,viewed_at,duration_seconds',
+  content_upvotes:'content_id,user_id,upvoted_at',
+  citations:'content_id,creator_id,cited_by,keyword,created_at',
+  activity_sessions:'user_id,started_at,total_seconds',
+  brands:'id,name,slug,is_active',
+  brand_threads:'id,brand_id,product_name,category,status,created_at',
+  thread_comments:'id,thread_id,user_id,comment_text,is_verified_buyer,size,fit,quality,sentiment,created_at',
+  content_submissions:'id,content_id,status,submission_type,category,original_category,tags,category_check_passed,helpfulness_check_passed,rights_confirmed,link_status,submitted_at,reviewed_at',
+  content_submission_history:'submission_id,from_status,to_status,reason_code,created_at',
+  admin_review_reasons:'code,label,sort_order,is_active'
+};
+async function loadLive(){
+  const get=async(t,cols)=>{let rows=[],from=0;const step=1000;
+    for(;;){const r=await fetch(`${CONFIG.supabaseUrl}/rest/v1/${t}?select=${cols}&order=${cols.split(',')[0]}.asc`,{headers:{apikey:CONFIG.supabaseKey,Authorization:`Bearer ${CONFIG.supabaseKey}`,Range:`${from}-${from+step-1}`,'Range-Unit':'items'}});
+      if(!r.ok)throw new Error(`${t}: ${r.status}`);const page=await r.json();rows=rows.concat(page);if(page.length<step)break;from+=step;}
+    return rows;};
+  const out={};for(const [t,cols] of Object.entries(TABLES))out[t]=await get(t,cols);
+  if(out.content.some(c=>c.status==='published'))out.content=out.content.filter(c=>c.status==='published'); // only filter if that status value exists
+  out.asOf=new Date().toISOString();
+  out.start=[...out.profiles.map(p=>p.created_at),...out.content.map(c=>c.created_at)].sort()[0]||out.asOf;
+  out.live=true;return out;
+}
+
+const HUB=[{"cat": "Styling", "f": "Q", "title": "Proportion rules stylists actually use", "src": "TikTok", "by": "Theo M.", "c": [3, 6, 1]}, {"cat": "Styling", "f": "L", "title": "How to dress for your frame, not your size", "src": "YouTube", "by": "Amara O.", "c": [3, 9, 1]}, {"cat": "Styling", "f": "A", "title": "Why your outfit feels off, and the one fix", "src": "Substack", "by": "Corey B.", "c": [4, 5, 0]}, {"cat": "Styling", "f": "A", "title": "Color theory for your closet", "src": "Substack", "by": "Mina H.", "c": [8, 3, 1]}, {"cat": "Styling", "f": "Q", "title": "Tucking, explained in 40 seconds", "src": "Reels", "by": "Theo M.", "c": [1, 5, 1]}, {"cat": "Styling", "f": "L", "title": "Building outfits around one statement piece", "src": "YouTube", "by": "Jade L.", "c": [2, 4, 3]}, {"cat": "Fit & Sizing", "f": "A", "title": "Why your clothes never fit right, and how to fix it", "src": "Substack", "by": "Jordan K.", "c": [6, 10, 1]}, {"cat": "Fit & Sizing", "f": "Q", "title": "The pinch test for trousers", "src": "TikTok", "by": "Priya S.", "c": [1, 6, 0]}, {"cat": "Fit & Sizing", "f": "L", "title": "What a tailor can and can’t fix", "src": "YouTube", "by": "Marco V.", "c": [4, 8, 0]}, {"cat": "Fit & Sizing", "f": "A", "title": "Read the fabric tag before you buy", "src": "Substack", "by": "Priya S.", "c": [5, 3, 0]}, {"cat": "Fit & Sizing", "f": "Q", "title": "Shoulder seams tell you the size", "src": "Shorts", "by": "Jordan K.", "c": [2, 4, 0]}, {"cat": "Sustainability", "f": "Q", "title": "The true cost of fast fashion nobody talks about", "src": "TikTok", "by": "Lena R.", "c": [14, 5, 2]}, {"cat": "Sustainability", "f": "L", "title": "Mending 101: three repairs anyone can do", "src": "YouTube", "by": "Kofi A.", "c": [2, 8, 0]}, {"cat": "Sustainability", "f": "A", "title": "Secondhand without the guesswork", "src": "Substack", "by": "Ines D.", "c": [3, 6, 0]}, {"cat": "Sustainability", "f": "A", "title": "What “recycled polyester” really means", "src": "Substack", "by": "Lena R.", "c": [7, 1, 0]}, {"cat": "Sustainability", "f": "Q", "title": "Washing less, wearing longer", "src": "Reels", "by": "Ines D.", "c": [2, 5, 1]}, {"cat": "Wardrobe", "f": "L", "title": "Building a 30 piece wardrobe that actually works", "src": "YouTube", "by": "Sam W.", "c": [3, 7, 1]}, {"cat": "Wardrobe", "f": "A", "title": "The closet audit: keep, fix or let go", "src": "Substack", "by": "Sam W.", "c": [2, 6, 1]}, {"cat": "Wardrobe", "f": "Q", "title": "One blazer, seven ways", "src": "Instagram", "by": "Rafael C.", "c": [1, 3, 5]}, {"cat": "Wardrobe", "f": "Q", "title": "Hangers that save your knitwear", "src": "TikTok", "by": "Ava L.", "c": [1, 4, 0]}, {"cat": "Wardrobe", "f": "A", "title": "Buying basics that last", "src": "Substack", "by": "Rafael C.", "c": [4, 4, 0]}, {"cat": "Occasion", "f": "L", "title": "Dressing for interviews across industries", "src": "YouTube", "by": "Dana P.", "c": [2, 4, 0]}, {"cat": "Occasion", "f": "A", "title": "What “cocktail attire” asks of you", "src": "Substack", "by": "Noor F.", "c": [4, 2, 0]}, {"cat": "Occasion", "f": "Q", "title": "What “smart casual” really means", "src": "TikTok", "by": "Theo M.", "c": [4, 2, 0]}, {"cat": "Occasion", "f": "A", "title": "Wedding guest on a budget: rewear, restyle, rent", "src": "Substack", "by": "Dana P.", "c": [2, 7, 2]}, {"cat": "Occasion", "f": "Q", "title": "Dressing for a California winter", "src": "Reels", "by": "Marco V.", "c": [1, 4, 1]}, {"cat": "Cultural Awareness", "f": "L", "title": "The head wrap, told by the people who wear it", "src": "YouTube", "by": "Adaeze N.", "c": [5, 1, 9]}, {"cat": "Cultural Awareness", "f": "A", "title": "The history of California casual", "src": "Substack", "by": "Marco V.", "c": [6, 1, 3]}, {"cat": "Cultural Awareness", "f": "Q", "title": "Inside a Lagos tailoring studio", "src": "Instagram", "by": "Kofi A.", "c": [3, 0, 6]}, {"cat": "Cultural Awareness", "f": "A", "title": "Appreciation or appropriation? Questions to ask first", "src": "Substack", "by": "Adaeze N.", "c": [9, 2, 2]}, {"cat": "Cultural Awareness", "f": "Q", "title": "How a sari is draped, step by step", "src": "Shorts", "by": "Priya S.", "c": [2, 3, 5]}, {"cat": "Body Positivity", "f": "A", "title": "Why size charts fail most bodies", "src": "Substack", "by": "Ava L.", "c": [9, 3, 2]}, {"cat": "Body Positivity", "f": "Q", "title": "Dressing for comfort without hiding", "src": "TikTok", "by": "Noor F.", "c": [1, 3, 6]}, {"cat": "Body Positivity", "f": "L", "title": "Adaptive clothing that looks like clothing", "src": "YouTube", "by": "Jade L.", "c": [5, 4, 4]}, {"cat": "Body Positivity", "f": "A", "title": "Tailoring is for every body: a first timer’s guide", "src": "Substack", "by": "Noor F.", "c": [2, 2, 4]}, {"cat": "Body Positivity", "f": "Q", "title": "Five fits, one body, no rules", "src": "Reels", "by": "Ava L.", "c": [0, 2, 7]}];
+const SAMPLE=()=>(function(){
+  let seed=20261207; const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const pick=(a,w)=>{const s=w.reduce((x,y)=>x+y,0);let r=R()*s;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i];}return a[a.length-1];};
+  const logn=(mu,sd)=>Math.exp(mu+sd*Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(2*Math.PI*R()));
+  const END=new Date('2026-12-07T09:00:00'), DAY=864e5, START=new Date(END-91*DAY);
+  const at=d=>new Date(START.getTime()+d*DAY).toISOString();
+  const dayOf=iso=>(new Date(iso)-START)/DAY;
+
+  const categories=[['styling','Styling'],['fit-sizing','Fit & Sizing'],['sustainability','Sustainability'],['wardrobe','Wardrobe'],['occasion','Occasion'],['cultural-awareness','Cultural Awareness'],['body-positivity','Body Positivity']].map(([slug,display_name],i)=>({id:i+1,slug,display_name,sort_order:i+1,is_active:true}));
+  const catBySlug=s=>categories.find(c=>c.slug===s), catByName=n=>categories.find(c=>c.display_name===n);
+
+  // profiles + user_categories
+  const profiles=[],user_categories=[],meta={};
+  for(let i=1;i<=54;i++){const joined=Math.min(88,Math.pow(R(),1.5)*80);const id='u'+i;
+    profiles.push({id,contributor_role:pick(['consumer','creator','professional'],[.62,.26,.12]),onboarding_completed:R()<.86,created_at:at(joined)});
+    const k=1+Math.floor(R()*3),cs=new Set();while(cs.size<k)cs.add(pick(categories.map(c=>c.id),[1.3,1.4,1,1.1,.8,.6,.9]));
+    cs.forEach(cid=>user_categories.push({user_id:id,category_id:cid,created_at:at(joined)}));
+    meta[id]={joined,act:Math.exp((R()-.5)*1.5),last:R()<.72?91:Math.min(91,joined+10+R()*40),cats:[...cs]};}
+
+  // content
+  const typeMap={Q:'video',L:'video',A:'article'}, plat={TikTok:'tiktok',YouTube:'youtube',Shorts:'youtube',Substack:'substack',Reels:'instagram',Instagram:'instagram'};
+  const creators=profiles.filter(p=>p.contributor_role!=='consumer');
+  const content=HUB.map((h,i)=>{const d=Math.min(86,i*2.4+R()*2);const src=plat[h.src]||'upload';const social=['tiktok','instagram','youtube'].includes(src);
+    return {id:'c'+(i+1),title:h.title,content_type:typeMap[h.f],category_id:catByName(h.cat).id,source:src,source_creator_name:h.by,creator_id:R()<.6?creators[i%creators.length].id:null,status:'published',created_at:at(d),
+      source_views:social?Math.round(800+Math.pow(R(),2)*90000):null,source_upvotes:social?Math.round(40+Math.pow(R(),2)*6000):null,_q:1+h.c[0]+h.c[1]+h.c[2],_mix:h.c};});
+
+  // content_views (no user_id: includes signed-out readers)
+  const content_views=[];
+  for(let d=0;d<91;d++){const n=Math.round(10+16*d/91+(R()-.5)*8);const live=content.filter(c=>dayOf(c.created_at)<=d);if(!live.length)continue;
+    for(let k=0;k<n;k++){const c=pick(live,live.map(x=>x._q*(1+2.5*Math.exp(-(d-dayOf(x.created_at))/10))));
+      const sec=R()<.14?Math.round(2+R()*8):Math.round(c.content_type==='article'?Math.min(900,logn(4.9,.55)):Math.min(240,logn(3.7,.45)));
+      content_views.push({content_id:c.id,viewed_at:at(d+R()),duration_seconds:sec});}}
+
+  // content_upvotes, citations (members only)
+  const content_upvotes=[],citations=[];
+  profiles.forEach(p=>{const m=meta[p.id];
+    const go=(n,fn)=>{for(let k=0;k<n;k++){const d=m.joined+R()*(m.last-m.joined);const live=content.filter(c=>dayOf(c.created_at)<=d);if(!live.length)continue;const c=pick(live,live.map(x=>x._q*(m.cats.includes(x.category_id)?5:1)));fn(c,d);}};
+    go(Math.round(m.act*4.2),(c,d)=>{if(!content_upvotes.find(x=>x.user_id===p.id&&x.content_id===c.id))content_upvotes.push({content_id:c.id,user_id:p.id,upvoted_at:at(d)});});
+    go(Math.round(m.act*1.8),(c,d)=>{if(!citations.find(x=>x.cited_by===p.id&&x.content_id===c.id))citations.push({content_id:c.id,creator_id:c.creator_id,cited_by:p.id,keyword:pick(keys('citation_keyword'),c._mix.map(v=>v+.4)),created_at:at(d)});});});
+
+  // activity_sessions
+  const activity_sessions=[];
+  profiles.forEach(p=>{const m=meta[p.id];const n=Math.round(m.act*9);for(let k=0;k<n;k++){const d=m.joined+R()*(m.last-m.joined);const s=Math.round(Math.min(3600,logn(5.9,.7)));activity_sessions.push({user_id:p.id,started_at:at(d),ended_at:new Date(new Date(at(d)).getTime()+s*1000).toISOString(),total_seconds:s});}});
+
+  // brands, brand_threads
+  const brands='ABCDEFGH'.split('').map((l,i)=>({id:'b'+(i+1),name:'Brand '+l,slug:'brand-'+l.toLowerCase(),is_active:true}));
+  const prod={Bottoms:['Wide-leg trouser','Straight jean','Pleated chino'],Outerwear:['Wool overshirt','Cropped trench'],Tops:['Camp shirt','Boxy tee'],Knitwear:['Merino crew','Chunky cardigan'],Footwear:['Loafer','Court sneaker']};
+  const lean={Bottoms:{fit:[.18,.42,.4],q:[.2,.55,.25]},Outerwear:{fit:[.15,.6,.25],q:[.3,.5,.2]},Tops:{fit:[.12,.48,.4],q:[.2,.5,.3]},Knitwear:{fit:[.15,.6,.25],q:[.15,.45,.4]},Footwear:{fit:[.45,.42,.13],q:[.35,.5,.15]}};
+  const brand_threads=[];let tid=0;const bw=[3.2,2.6,2.2,1.6,1.2,.9,.6,.4];
+  brands.forEach((b,bi)=>{const n=bi<3?3:bi<6?2:1;const ty=Object.keys(prod);for(let k=0;k<n;k++){const t=ty[(bi*2+k)%ty.length];const d=R()*40;brand_threads.push({id:'t'+(++tid),brand_id:b.id,product_name:prod[t][(bi+k)%prod[t].length],category:t,title:null,status:'open',created_at:at(d),_w:bw[bi]*(1+R())});}});
+
+  // thread_comments
+  const ASK=['Does this run true to size? I’m between two sizes.','How does the fabric hold up after a few washes?','Is it see-through in the lighter colour?','Worth it at full price, or wait for a sale?','Anyone tall tried this? Wondering about the length.','Does the colour match the photos?','How stiff is it out of the box?','Love the shape, thinking of getting it for work.'];
+  const FIT={runs_small:['Sized up and glad I did, the shoulders are snug.','Runs small through the hips, I went one up.'],true_to_size:['Took my usual size and it fits as expected.','Fit is spot on in my normal size.'],runs_large:['Roomier than expected, I’d size down.','Big in the waist, had it taken in.']};
+  const QUAL={better_than_expected:['Heavier fabric than the photos suggest.','Stitching is really neat for the price.'],as_expected:['Quality is about what you’d expect for the price.','Fabric is fine, nothing special.'],worse_than_expected:['Started pilling after the second wash.','Thinner than I hoped.']};
+  const SIZES=['S','M','L','XS','XL','Medium','Small','28','30','US 8','8','M/L'],SW=[22,26,16,7,5,4,3,5,4,2,3,2];
+  const thread_comments=[];let cid=0;
+  for(let i=0;i<165;i++){const t=pick(brand_threads,brand_threads.map(x=>x._w));const p=pick(profiles,profiles.map(x=>meta[x.id].act));const m=meta[p.id];
+    const s=Math.max(dayOf(t.created_at),m.joined);if(s>=m.last)continue;const d=s+R()*(m.last-s);
+    const ver=R()<.46, lp=lean[t.category];
+    const fit=ver&&R()<.88?pick(keys('fit_signal'),lp.fit):null, quality=ver&&R()<.8?pick(keys('quality_signal'),lp.q):null;
+    const bad=(fit&&fit!=='true_to_size')+(quality==='worse_than_expected')*1.5;
+    const sentiment=R()<.9?(ver?pick(keys('buyer_sentiment'),[Math.max(.1,.7-.25*bad),.2,.1+.25*bad]):pick(keys('buyer_sentiment'),[.35,.55,.1])):null;
+    const text=ver?[(fit?FIT[fit][Math.floor(R()*2)]:''),(quality?QUAL[quality][Math.floor(R()*2)]:'')].filter(Boolean).join(' ')||'Happy with it overall.':ASK[Math.floor(R()*ASK.length)];
+    thread_comments.push({id:'tc'+(++cid),thread_id:t.id,user_id:p.id,comment_text:text,is_verified_buyer:ver,size:ver&&R()<.7?pick(SIZES,SW):null,fit,quality,sentiment,created_at:at(d)});}
+  brand_threads.forEach(t=>{const r=thread_comments.filter(c=>c.thread_id===t.id);t.comment_count=r.length;t.buyer_count=new Set(r.filter(c=>c.is_verified_buyer).map(c=>c.user_id)).size;});
+
+  // content_submissions + history + admin_review_reasons
+  const admin_review_reasons=[['off_category','Doesn’t fit the category'],['not_helpful','No clear takeaway'],['promotional','Promotional or sponsored'],['low_quality','Low audio or video quality'],['broken_link','Broken link'],['rights','Not the submitter’s content'],['duplicate','Already on Hued']].map(([code,label],i)=>({code,label,sort_order:i+1,is_active:true}));
+  const TAG=[[/fit|size|sizing|frame|tailor|hem|alter|petite/i,'fit & tailoring'],[/proportion|silhouette|oversized|shape/i,'proportion'],[/color|colour|palette|tone/i,'color'],[/capsule|wardrobe|closet|outfit|core/i,'capsule wardrobe'],[/cost|price|budget|worth|invest/i,'cost per wear'],[/thrift|secondhand|vintage|resale/i,'secondhand'],[/repair|mend|care|wash|fabric|material/i,'fabric & care'],[/sustainab|fast fashion|conscious|ethical/i,'sustainable fabrics'],[/wedding|guest|office|work|event|interview|dress code|occasion/i,'dress codes'],[/culture|cultural|heritage|tradition|wrap/i,'cultural dress'],[/body|confiden|curv|plus|every body/i,'body confidence'],[/denim|jean/i,'denim'],[/minimal|quiet|neutral|simple/i,'minimalist design'],[/layer|style|styling|look/i,'layering']];
+  const content_submissions=[],content_submission_history=[];let sid=0;
+  const stype=c=>c.source==='upload'?'upload':c.content_type==='article'&&c.source==='substack'?'link':['tiktok','instagram','youtube'].includes(c.source)?'link':'upload';
+  content.forEach(c=>{const tags=[];TAG.forEach(([re,t])=>{if(re.test(c.title)&&tags.length<3&&!tags.includes(t))tags.push(t);});if(!tags.length)tags.push(categories.find(x=>x.id===c.category_id).display_name.toLowerCase());
+    const pub=dayOf(c.created_at),h=4+logn(2.8,.6),sub=pub-h/24;const recat=R()<.12;const slug=categories.find(x=>x.id===c.category_id).slug;
+    const row={id:'s'+(++sid),content_id:c.id,submitted_by:c.creator_id,reviewed_by:'admin',status:'approved',submission_type:stype(c),title:c.title,category:slug,original_category:recat?pick(categories.map(x=>x.slug).filter(x=>x!==slug),[1,1,1,1,1,1]):slug,tags,category_check_passed:true,helpfulness_check_passed:true,rights_confirmed:true,link_status:stype(c)==='link'?'ok':null,rejection_reason:null,submitted_at:at(sub),reviewed_at:at(pub),published_at:at(pub)};
+    content_submissions.push(row);content_submission_history.push({submission_id:row.id,from_status:'pending',to_status:'approved',reason_code:null,created_at:row.reviewed_at});});
+  [['not_helpful',4],['off_category',3],['promotional',2],['low_quality',2],['broken_link',2],['rights',1],['duplicate',1]].forEach(([code,n])=>{for(let i=0;i<n;i++){const d=8+R()*80,h=3+logn(2.9,.7);const ty=code==='broken_link'?'link':pick(['link','upload'],[.6,.4]);
+    const row={id:'s'+(++sid),content_id:null,submitted_by:pick(profiles,profiles.map(()=>1)).id,reviewed_by:'admin',status:'rejected',submission_type:ty,title:null,category:pick(categories.map(x=>x.slug),[1,1,1,1,1,1,1]),original_category:null,tags:[],category_check_passed:code!=='off_category',helpfulness_check_passed:code!=='not_helpful',rights_confirmed:code!=='rights',link_status:ty==='link'?(code==='broken_link'?'broken':'ok'):null,rejection_reason:code,submitted_at:at(d),reviewed_at:at(d+h/24),published_at:null};
+    row.original_category=row.category;content_submissions.push(row);content_submission_history.push({submission_id:row.id,from_status:'pending',to_status:'rejected',reason_code:code,created_at:row.reviewed_at});}});
+  for(let i=0;i<3;i++){const d=89.5+R()*1.4;const ty=pick(['link','upload'],[1,1]);content_submissions.push({id:'s'+(++sid),content_id:null,submitted_by:profiles[i].id,reviewed_by:null,status:'pending',submission_type:ty,title:null,category:categories[i].slug,original_category:categories[i].slug,tags:[],category_check_passed:null,helpfulness_check_passed:null,rights_confirmed:true,link_status:ty==='link'?'unchecked':null,rejection_reason:null,submitted_at:at(d),reviewed_at:null,published_at:null});}
+
+  // denormalized counters on content, as the live table keeps them
+  content.forEach(c=>{c.upvote_count=content_upvotes.filter(x=>x.content_id===c.id).length;c.citation_count=citations.filter(x=>x.content_id===c.id).length;keys('citation_keyword').forEach(k=>c[k+'_count']=citations.filter(x=>x.content_id===c.id&&x.keyword===k).length);delete c._q;delete c._mix;});
+  brand_threads.forEach(t=>delete t._w);
+  return {asOf:END.toISOString(),start:START.toISOString(),categories,profiles,user_categories,content,content_views,content_upvotes,citations,activity_sessions,brands,brand_threads,thread_comments,content_submissions,content_submission_history,admin_review_reasons,live:false};
+})();
+let DATA=SAMPLE();
+
+/* ============================================================
+   3. Query helpers
+   ============================================================ */
+const DAY=864e5, MIN=5; let NOW=new Date(DATA.asOf);
+const F={days:30,brand:'all',cat:'all'};
+const inWin=(iso,off=0)=>{if(!iso)return false;const t=new Date(iso).getTime(),e=NOW.getTime()-off*F.days*DAY;return t>e-F.days*DAY&&t<=e;};
+const byId=(t,id)=>DATA[t].find(x=>x.id===id);
+const cat=id=>byId('categories',id)||{};
+const catBySlug=s=>DATA.categories.find(c=>c.slug===s)||{};
+const catColor=id=>PALETTE[DATA.categories.findIndex(c=>c.id===id)%PALETTE.length];
+const piece=id=>byId('content',id);
+const NOTHREAD={brand_id:null,product_name:'Unknown product',category:'Uncategorized',created_at:null};
+const thread=id=>byId('brand_threads',id)||NOTHREAD;
+const brandOf=tid=>thread(tid).brand_id;
+const brandName=id=>(byId('brands',id)||{}).name||'No brand picked';
+const uniq=a=>[...new Set(a)];
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const inCat=cid=>F.cat==='all'||piece(cid).category_id===+F.cat;
+const views=(o=0)=>DATA.content_views.filter(v=>inWin(v.viewed_at,o)&&inCat(v.content_id));
+const ups=(o=0)=>DATA.content_upvotes.filter(v=>inWin(v.upvoted_at,o)&&inCat(v.content_id));
+const cites=(o=0)=>DATA.citations.filter(v=>inWin(v.created_at,o)&&inCat(v.content_id));
+const comments=(o=0,{brand=F.brand}={})=>DATA.thread_comments.filter(c=>inWin(c.created_at,o)&&(brand==='all'||brandOf(c.thread_id)===brand));
+const sessions=(o=0)=>DATA.activity_sessions.filter(s=>inWin(s.started_at,o));
+const hasPrior=()=>NOW.getTime()-2*F.days*DAY>=new Date(DATA.start).getTime()-DAY;
+function delta(cur,prev){if(!hasPrior())return['flat','no prior period'];const diff=cur-prev;const cls=diff>0?'up':diff<0?'down':'flat';
+  if(prev<5)return [cls,diff===0?'no change':(diff>0?'+':'−')+Math.abs(Math.round(diff))];const d=Math.round(diff/prev*100);return [cls,(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(d)+'%'];}
+function weekly(rows,key,weeks=12,val=()=>1){const out=Array(weeks).fill(0);rows.forEach(r=>{const w=Math.floor((NOW-new Date(r[key]))/(7*DAY));if(w>=0&&w<weeks)out[weeks-1-w]+=val(r);});return out;}
+function spark(arr,color){const max=Math.max(1,...arr),w=100,h=28;const pts=arr.map((v,i)=>`${(i/(arr.length-1)*w).toFixed(1)},${(h-2-v/max*(h-4)).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;}
+const rr=(label,v,max,color,txt)=>`<div class="rr"><div class="rrh"><span>${label}</span><span class="num">${txt}</span></div><span class="t"><i style="width:${max?Math.min(100,v/max*100):0}%;background:${color}"></i></span></div>`;
+const hb=(label,v,max,color,sub='')=>`<div class="hb"><span class="l" title="${label}">${label}</span><span class="t"><i style="width:${max?Math.min(100,v/max*100):0}%;background:${color}"></i></span><span class="v">${v}${sub?`<small>${sub}</small>`:''}</span></div>`;
+function head(el,title,sub){return `<div class="ch"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div><button class="src" data-ck="${el.dataset.m}">Source</button></div>`;}
+const small=n=>`<div class="empty">Not enough answers in this range yet (${n} of ${MIN} needed). Small groups are hidden so no one person sets a number.</div>`;
+const fmtDur=s=>s>=3600?(s/3600).toFixed(1)+'h':s>=60?Math.round(s/60)+'m':Math.round(s)+'s';
+const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const median=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null;};
+const stk=(parts,total)=>`<span class="stk">${parts.map(([k,v,c])=>`<i style="width:${total?v/total*100:0}%;background:${c}" title="${k}: ${v}"></i>`).join('')}</span>`;
+const legend=e=>`<div class="lg">${keys(e).map(k=>`<span><i style="background:${COL[k]}"></i>${L(e,k)}</span>`).join('')}</div>`;
+function lineChart(series,{h=190}={}){
+  const w=12,W=640,H=h,pl=34,pb=22,max=Math.max(1,...series.flatMap(s=>s.v));
+  const x=i=>pl+i*(W-pl-10)/(w-1), y=v=>H-pb-v/max*(H-pb-14);
+  const grid=[0,.5,1].map(f=>`<line x1="${pl}" x2="${W-10}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#EFE9E1"/><text x="${pl-6}" y="${y(max*f)+3}" text-anchor="end">${Math.round(max*f)}</text>`).join('');
+  const labels=Array.from({length:w},(_,i)=>{const d=new Date(NOW-(w-1-i)*7*DAY);return i%2===0?`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</text>`:'';}).join('');
+  const line=s=>`<polyline points="${s.v.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2.2"${s.dash?' stroke-dasharray="5 4"':''}/>`+s.v.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${s.c}"><title>${s.n}: ${v}</title></circle>`).join('');
+  return `<div class="lg">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${h}px">${grid}${labels}${series.map(line).join('')}</svg></div>`;}
+
+/* ============================================================
+   4. Overview
+   ============================================================ */
+function tagsOf(cid){const s=DATA.content_submissions.find(x=>x.content_id===cid);return s?s.tags:[];}
+function ticker(){
+  const vol=(tag,o)=>[...views(o),...ups(o),...cites(o)].filter(e=>tagsOf(e.content_id).includes(tag)).length;
+  const tags=uniq(DATA.content_submissions.filter(x=>x.status==='approved').flatMap(x=>x.tags));
+  const rows=tags.map(t=>({t,a:vol(t,0),b:vol(t,1)})).filter(r=>r.a>=MIN).sort((x,y)=>y.a-x.a).slice(0,4);
+  const prior=hasPrior();
+  const cell=r=>{const ch=prior&&r.b?(r.a-r.b)/r.b:null;const st=!prior?['','LAST '+F.days+' DAYS']:r.b<5?['new','NEW']:ch>=.15?['up','TRENDING']:ch<=-.15?['down','COOLING']:['flat','STABLE'];
+    const mom=!prior?'':r.b<5?`+${r.a-r.b}`:`${ch>=0?'+':'−'}${Math.abs(ch*100).toFixed(1)}%`;
+    return `<div class="ti"><div class="ti-name">${cap(r.t)}</div><span class="ti-badge ${st[0]}">${st[1]}</span><div class="ti-vol">Volume: ${r.a.toLocaleString()}</div><div class="ti-mom ${st[0]}">${mom}</div></div>`;};
+  document.getElementById('ticker').innerHTML=`<div class="tick-head"><span class="tick-title">Fashion Trend Ticker</span><span class="live">● ${F.days} DAYS${prior?' VS PRIOR':''}</span><button class="src tsrc" data-ck="ticker">Source</button></div>
+   <div class="tick-grid">${rows.length?rows.map(cell).join(''):'<div class="ti" style="grid-column:1/-1">Not enough tagged activity in this range yet.</div>'}</div>
+   <div class="tick-foot">Topics are the tags on approved submissions. Volume is views, upvotes and cites on pieces with that tag, on Hued only.</div>`;
+}
+const BRANDVIEW=()=>F.brand!=='all';
+function kpis(){
+  if(BRANDVIEW()){
+    const pos=o=>{const r=comments(o).filter(c=>c.sentiment);return r.length>=MIN?pct(r.filter(c=>c.sentiment==='positive').length,r.length):0;};
+    const q=o=>comments(o).filter(c=>!c.is_verified_buyer&&c.comment_text&&c.comment_text.includes('?')).length;
+    const mine=DATA.thread_comments.filter(c=>brandOf(c.thread_id)===F.brand);
+    const K=[['Comments',comments().length,comments(1).length,'#C85C3A',weekly(mine,'created_at'),String(comments().length),''],
+      ['People talking',uniq(comments().map(c=>c.user_id)).length,uniq(comments(1).map(c=>c.user_id)).length,'',null,String(uniq(comments().map(c=>c.user_id)).length),'different members'],
+      ['From verified buyers',comments().filter(c=>c.is_verified_buyer).length,comments(1).filter(c=>c.is_verified_buyer).length,'#0F6E56',weekly(mine.filter(c=>c.is_verified_buyer),'created_at'),String(comments().filter(c=>c.is_verified_buyer).length),''],
+      ['Questions before buying',q(0),q(1),'#534AB7',weekly(mine.filter(c=>!c.is_verified_buyer&&(c.comment_text||'').includes('?')),'created_at'),String(q(0)),''],
+      ['Positive sentiment',pos(0),pos(1),'',null,comments().filter(c=>c.sentiment).length>=MIN?pos(0)+'%':'–',`set by software · ${comments().filter(c=>c.sentiment).length} comments`],
+      ['Products with threads',DATA.brand_threads.filter(t=>t.brand_id===F.brand).length,null,'',null,String(DATA.brand_threads.filter(t=>t.brand_id===F.brand).length),'all time']];
+    return drawK(K);}
+  const act=o=>uniq([...comments(o).map(x=>x.user_id),...cites(o).map(x=>x.cited_by),...ups(o).map(x=>x.user_id),...sessions(o).map(x=>x.user_id)]).length;
+  const read=o=>{const v=views(o).filter(x=>x.duration_seconds>=10).map(x=>x.duration_seconds);return v.length?Math.round(median(v)):0;};
+  const time=o=>Math.round(sessions(o).reduce((a,s)=>a+(s.total_seconds||0),0)/3600);
+  drawK([['Content views',views().length,views(1).length,'#C85C3A',weekly(DATA.content_views,'viewed_at'),String(views().length),''],
+    ['Median read time',read(0),read(1),'',null,mmss(read(0)),'reads of 10s or more'],
+    ['Time on Hued',time(0),time(1),'#534AB7',weekly(DATA.activity_sessions,'started_at',12,s=>(s.total_seconds||0)/3600),time(0)+'h',''],
+    ['Active members',act(0),act(1),'',null,String(act(0)),'signed in and did something'],
+    ['Citations',cites().length,cites(1).length,'#3C3489',weekly(DATA.citations,'created_at'),String(cites().length),''],
+    ['Thread comments',comments().length,comments(1).length,'#0F6E56',weekly(DATA.thread_comments,'created_at'),String(comments().length),'']]);
+}
+function drawK(K){document.getElementById('kpis').innerHTML=K.map(([l,a,b,c,w,shown,sub])=>{const [cl,t]=b==null?['flat','']:delta(a,b);
+  return `<div class="kpi"><span>${l}</span><b class="num">${shown}</b><span class="d ${cl}">${t}</span> ${b!=null&&hasPrior()?`<span style="font-size:11.5px;color:var(--faint)">vs prior ${F.days}d</span>`:''}${w?spark(w,c):`<div class="ksub">${sub}</div>`}</div>`;}).join('');}
+function card(id,k,p,s,src){return [id,k,p,s,src];}
+function insights(){
+  const out=[];
+  if(BRANDVIEW()){
+    const cm=comments(), name=brandName(F.brand);
+    // 1. Bought it: the product with the most buyer answers
+    const prods=DATA.brand_threads.filter(t=>t.brand_id===F.brand).map(t=>{const v=cm.filter(c=>c.thread_id===t.id&&c.is_verified_buyer);return {t,v,fit:v.filter(c=>c.fit),q:v.filter(c=>c.quality)};}).sort((a,b)=>b.fit.length-a.fit.length);
+    const top=prods.find(p=>p.fit.length>=MIN);
+    if(top){const tts=top.fit.filter(c=>c.fit==='true_to_size').length;const off=keys('fit_signal').filter(k=>k!=='true_to_size').map(k=>[k,top.fit.filter(c=>c.fit===k).length]).sort((a,b)=>b[1]-a[1])[0];
+      const qm=top.q.length>=MIN?keys('quality_signal').map(k=>[k,top.q.filter(c=>c.quality===k).length]).sort((a,b)=>b[1]-a[1])[0]:null;
+      out.push(card('bought','Bought it',`<b>${top.t.product_name}</b>: ${tts} of ${top.fit.length} buyers say true to size${off[1]?`, ${off[1]} ${off[1]===1?'says':'say'} it ${L('fit_signal',off[0]).toLowerCase()}`:''}.${qm?` Quality: mostly <b>${L('quality_signal',qm[0]).toLowerCase()}</b> (${qm[1]} of ${top.q.length}).`:''}`,`${top.v.length} verified buyers on this product`,'<code>thread_comments.fit</code> and <code>quality</code> where <code>is_verified_buyer</code> is true, for this product’s thread.'));}
+    else{const n=Math.max(0,...prods.map(p=>p.fit.length));out.push(card('bought','Bought it',`Not enough buyer answers on any one product yet (${n} of ${MIN}). Buyers answer fit and quality when they post with a verified purchase.`,`${cm.filter(c=>c.is_verified_buyer).length} verified buyer comments`,'<code>thread_comments</code> where <code>is_verified_buyer</code> is true.'));}
+    // 2. Still deciding
+    const sd=cm.filter(c=>!c.is_verified_buyer&&c.comment_text);
+    const th=THEMES.map(x=>[x,sd.filter(c=>themesOf(c.comment_text).includes(x[0])).length]).sort((a,b)=>b[1]-a[1]);
+    if(sd.length>=MIN&&th[0][1]){const ex=sd.filter(c=>themesOf(c.comment_text).includes(th[0][0][0])).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+      out.push(card('deciding','Still deciding',`Most comments from people who haven’t bought are about <b>${th[0][0][1].toLowerCase()}</b> (${th[0][1]} of ${sd.length}).${ex?` Latest: “${ex.comment_text}”`:''}`,`${sd.length} comments from people without a verified purchase`,'<code>thread_comments.comment_text</code> where <code>is_verified_buyer</code> is false, grouped by fixed word lists.'));}
+    else out.push(card('deciding','Still deciding',`Not enough comments from people who haven’t bought yet (${sd.length} of ${MIN}).`,`${sd.length} comments`,'<code>thread_comments</code> where <code>is_verified_buyer</code> is false.'));
+    // 3. Newest product
+    const nt=DATA.brand_threads.filter(t=>t.brand_id===F.brand).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+    if(nt){const r=DATA.thread_comments.filter(c=>c.thread_id===nt.id);const days=Math.max(0,Math.floor((NOW-new Date(nt.created_at))/DAY));const last=r.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+      out.push(card('newest','Since your newest thread',`<b>${nt.product_name}</b> started ${days} day${days===1?'':'s'} ago: <b>${r.length}</b> comments from ${uniq(r.map(c=>c.user_id)).length} people, ${r.filter(c=>c.is_verified_buyer).length} verified buyers.${last?` Latest: “${last.comment_text}”`:''}`,`!All comments on this thread since it started`,'<code>brand_threads.created_at</code> and every <code>thread_comments</code> row on that thread.'));}
+  } else {
+    // 1. Where attention turns into help
+    const ci=cites(), v=views().filter(x=>x.duration_seconds>=10);
+    const rows=DATA.categories.map(c=>{const vv=v.filter(x=>piece(x.content_id).category_id===c.id);return {c,secs:vv.reduce((a,x)=>a+x.duration_seconds,0),n:vv.length,ci:ci.filter(x=>piece(x.content_id).category_id===c.id).length};}).filter(r=>r.n>=20);
+    if(rows.length>1){const most=rows.slice().sort((a,b)=>b.secs-a.secs)[0], best=rows.slice().sort((a,b)=>b.ci/b.n-a.ci/a.n)[0];
+      out.push(card('attention','Where attention turns into help',most.c.id===best.c.id?`<b>${most.c.display_name}</b> holds the most reading time and turns reads into cites best (${(best.ci/best.n*100).toFixed(1)} per 100 reads).`:`<b>${most.c.display_name}</b> gets the most reading time (${fmtDur(most.secs)}), but <b>${best.c.display_name}</b> turns reads into cites best: ${(best.ci/best.n*100).toFixed(1)} per 100 reads vs ${(most.ci/most.n*100).toFixed(1)}.`,`${v.length} reads, ${ci.length} cites`,'<code>content_views.duration_seconds</code> and <code>citations</code>, by <code>content.category_id</code>. Categories with under 20 reads are left out.'));}
+    else out.push(card('attention','Where attention turns into help',`Not enough reads in this range yet.`,`${v.length} reads`,'<code>content_views</code>, <code>citations</code>.'));
+    // 2. What to commission next
+    const cip=cites(1);
+    if(ci.length>=MIN){const r2=DATA.categories.map(c=>{const pieces=DATA.content.filter(x=>x.category_id===c.id).length;const n=ci.filter(x=>piece(x.content_id).category_id===c.id).length;return {c,pieces,n,per:pieces?n/pieces:0};}).filter(r=>r.pieces);
+      const hot=r2.slice().sort((a,b)=>b.per-a.per)[0];const w=keys('citation_keyword').map(k=>[k,ci.filter(x=>x.keyword===k).length]).sort((a,b)=>b[1]-a[1])[0];
+      out.push(card('learn','What to commission next',`<b>${hot.c.display_name}</b> earns the most cites per piece (${hot.per.toFixed(1)} across ${hot.pieces} pieces), so more of it should land. Readers most often cite pieces as “${w[0]}” (${pct(w[1],ci.length)}%).`,`${ci.length} citations`,'<code>citations.keyword</code>, <code>content.category_id</code>, count of published <code>content</code>.'));}
+    else out.push(card('learn','What to commission next',`Not enough cites in this range yet (${ci.length} of ${MIN}).`,`${ci.length} citations`,'<code>citations</code>.'));
+    // 3. Brands getting talked about
+    const cm=comments(0,{brand:'all'}),cp=comments(1,{brand:'all'});
+    const br=DATA.brands.map(b=>({b,a:cm.filter(c=>brandOf(c.thread_id)===b.id).length,p:cp.filter(c=>brandOf(c.thread_id)===b.id).length})).filter(x=>x.a>=MIN).sort((x,y)=>(y.a-y.p)-(x.a-x.p)||y.a-x.a).slice(0,3);
+    out.push(card('brandsup','Brands getting talked about',br.length?br.map(x=>`<b>${x.b.name}</b> ${x.a} comments${hasPrior()?` (${x.a-x.p>=0?'+':'−'}${Math.abs(x.a-x.p)})`:''}`).join(' · ')+'. These are the warmest pilot conversations to start.':'No brand has 5 or more comments in this range yet.',`${cm.length} thread comments`,'<code>thread_comments</code> → <code>brand_threads.brand_id</code> → <code>brands</code>.'));
+  }
+  document.getElementById('ins').innerHTML=out.map(([id,k,p,s,src])=>`<div class="in"><div class="in-h"><small>${k}</small><button class="src tsrc" data-ck="ins-${id}">Source</button></div><p>${p}</p><span class="from"><b>From:</b> ${src}</span><span>${s.startsWith('!')?s.slice(1)+', not limited to the date range':`Based on ${s}, last ${F.days} days`}</span></div>`).join('');
+}
+function scopehead(){
+  const el=document.getElementById('scopehead');
+  el.innerHTML=BRANDVIEW()?`<h2>${brandName(F.brand)}</h2><p>Partner view: only this brand’s threads. Everything updates as members comment.</p>`:`<h2>All of Hued</h2><p>Team view: every brand, every Knowledge Hub category. Pilot partners never see this view.</p>`;
+  document.getElementById('threadsSub').textContent=BRANDVIEW()?`Every comment on ${brandName(F.brand)}’s product threads.`:'Product conversations across every brand. Verified buyers post; anyone signed in can comment and ask.';
+}
+function mSplit(el){
+  const cm=comments(), b=cm.filter(c=>c.is_verified_buyer), d=cm.filter(c=>!c.is_verified_buyer);
+  const bars=(e,col)=>{const r=b.filter(c=>c[col]);return `<div class="lab">${({fit:'Fit',quality:'Quality',sentiment:'Sentiment <small>set by software</small>'})[col]} <small>${r.length} ${col==='sentiment'?'comments':'answered'}</small></div>`+(r.length>=MIN?stk(keys(e).map(k=>[L(e,k),r.filter(c=>c[col]===k).length,COL[k]]),r.length)+`<div class="lg sm">${keys(e).map(k=>`<span><i style="background:${COL[k]}"></i>${L(e,k)} ${pct(r.filter(c=>c[col]===k).length,r.length)}%</span>`).join('')}</div>`:`<div class="sub">fewer than ${MIN} answers</div>`);};
+  const qs=(rs,n)=>rs.slice().sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,n).map(c=>{const t=thread(c.thread_id);return `<div class="q">“${c.comment_text}”<span>${BRANDVIEW()?'':brandName(t.brand_id)+' · '}${t.product_name}</span></div>`;}).join('');
+  const th=THEMES.map(x=>[x,d.filter(c=>themesOf(c.comment_text).includes(x[0])).length]);const other=d.filter(c=>!themesOf(c.comment_text).length).length;const mx=Math.max(1,...th.map(x=>x[1]),other);
+  el.innerHTML=head(el,'Bought it vs still deciding',BRANDVIEW()?'What buyers say after it arrives, next to what holds everyone else back':'Every brand together. Pick a brand in View to see one brand.')+
+   `<div class="split"><div class="col"><div class="colh"><b>Bought it</b><span>${b.length} comments from verified buyers</span></div>${bars('fit_signal','fit')}${bars('quality_signal','quality')}${bars('buyer_sentiment','sentiment')}<div class="lab" style="margin-top:10px">In their words</div>${b.length?qs(b,2):'<div class="sub">No buyer comments in this range.</div>'}</div>
+    <div class="col"><div class="colh"><b>Still deciding</b><span>${d.length} comments from people without a verified purchase</span></div><div class="lab">What they ask about <small>grouped by fixed word lists; a comment can count twice</small></div>
+     ${d.length>=MIN?th.map(([x,n])=>hb(x[1],n,mx,x[3],pct(n,d.length)+'%')).join('')+hb('Something else',other,mx,'#B3A190',pct(other,d.length)+'%'):small(d.length)}
+     <div class="lab" style="margin-top:10px">Their questions</div>${d.length?qs(d.filter(c=>(c.comment_text||'').includes('?')),3)||qs(d,3):'<div class="sub">No comments in this range.</div>'}</div></div>
+   <div class="n">“Bought it” is <code>is_verified_buyer</code> = true. “Still deciding” is everyone else: they haven’t verified a purchase, so some may have bought without uploading a receipt. Returns aren’t captured.</div>`;
+}
+let sortP={k:'n',d:-1};
+function mProducts(el){
+  const cm=comments();
+  let rows=DATA.brand_threads.filter(t=>t.brand_id===F.brand).map(t=>{const r=cm.filter(c=>c.thread_id===t.id),v=r.filter(c=>c.is_verified_buyer),f=v.filter(c=>c.fit),q=v.filter(c=>c.quality),s=r.filter(c=>c.sentiment),d=r.filter(c=>!c.is_verified_buyer);
+    const th=THEMES.map(x=>[x[1],d.filter(c=>themesOf(c.comment_text).includes(x[0])).length]).sort((a,b)=>b[1]-a[1])[0];
+    return {t,n:r.length,v:v.length,tts:f.length>=MIN?pct(f.filter(c=>c.fit==='true_to_size').length,f.length):null,q:q.length>=MIN?pct(q.filter(c=>isGood('quality_signal',c.quality)).length,q.length):null,pos:s.length>=MIN?pct(s.filter(c=>c.sentiment==='positive').length,s.length):null,d:d.length,top:d.length>=MIN&&th[1]?th[0]:null,since:Math.floor((NOW-new Date(t.created_at))/DAY)};});
+  rows.sort((a,b)=>sortP.d*((a[sortP.k]??-1)-(b[sortP.k]??-1)));
+  const na='<span class="sub">fewer than '+MIN+'</span>';
+  el.innerHTML=head(el,'Your products','Each product thread. Click a column to sort.')+
+   (rows.length?`<div class="scroll"><table><thead><tr><th>Product</th><th class="r" data-s="since">Thread started</th><th class="r" data-s="n">Comments</th><th class="r" data-s="v">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality as expected or better</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th><th class="r" data-s="d">Still deciding</th><th>They ask about</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.t.product_name}</b><span class="sub">${r.t.category}</span></td><td class="r num">${r.since}d ago</td><td class="r num">${r.n}</td><td class="r num">${r.v}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':na}</td><td class="r num">${r.pos!=null?r.pos+'%':na}</td><td class="r num">${r.d}</td><td>${r.top?`<span class="tag" style="background:#F3F0EB;color:#5A4A40">${r.top}</span>`:na}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No product threads for this brand yet. A thread starts when a member picks your brand and product.</div>')+
+   `<div class="n">Percentages need at least ${MIN} answers on that product, so no single person sets a number</div>`;
+  el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortP={k:th.dataset.s,d:sortP.k===th.dataset.s?-sortP.d:-1};mProducts(el);});
+}
+function mReading(el){
+  const vs=DATA.content_views.filter(v=>inCat(v.content_id));
+  el.innerHTML=head(el,'Reading','Weekly content views and reading minutes')+
+   lineChart([{n:'Views',c:'#C85C3A',v:weekly(vs,'viewed_at')},{n:'Reading minutes ÷ 10',c:'#BA7517',dash:1,v:weekly(vs,'viewed_at',12,x=>x.duration_seconds/600).map(Math.round)}])+
+   `<div class="n">Last 12 weeks · views include signed-out readers (<code>content_views</code> has no user)</div>`;
+}
+function mTaking(el){
+  const f=r=>inCat(r.content_id);
+  el.innerHTML=head(el,'Taking part','Weekly upvotes, cites and Brand Threads comments')+
+   lineChart([{n:'Upvotes',c:'#C85C3A',v:weekly(DATA.content_upvotes.filter(f),'upvoted_at')},{n:'Cites',c:'#3C3489',v:weekly(DATA.citations.filter(f),'created_at')},{n:'Thread comments',c:'#2C1810',v:weekly(DATA.thread_comments.filter(c=>F.brand==='all'||brandOf(c.thread_id)===F.brand),'created_at')}])+
+   `<div class="n">Last 12 weeks · members only</div>`;
+}
+
+/* ============================================================
+   5. Knowledge Hub
+   ============================================================ */
+let sortC={k:'ci',d:-1};
+function mCatperf(el){
+  const v=DATA.content_views.filter(x=>inWin(x.viewed_at)),vp=DATA.content_views.filter(x=>inWin(x.viewed_at,1)),ci=DATA.citations.filter(x=>inWin(x.created_at)),up=DATA.content_upvotes.filter(x=>inWin(x.upvoted_at));
+  let rows=DATA.categories.map(c=>{const f=x=>piece(x.content_id).category_id===c.id;const vv=v.filter(f);const reads=vv.filter(x=>x.duration_seconds>=10).map(x=>x.duration_seconds);
+    return {c,views:vv.length,prev:vp.filter(f).length,read:reads.length?median(reads):0,up:up.filter(f).length,ci:ci.filter(f).length,rate:vv.length?ci.filter(f).length/vv.length*100:0,pieces:DATA.content.filter(x=>x.category_id===c.id).length};});
+  rows.sort((a,b)=>sortC.d*(a[sortC.k]-b[sortC.k]));const mx=Math.max(1,...rows.map(r=>r.views));
+  el.innerHTML=head(el,'Category performance','Views, read time, upvotes and cites by Knowledge Hub category. Click a column to sort.')+
+   `<div class="scroll"><table><thead><tr><th>Category</th><th class="r" data-s="pieces">Pieces</th><th data-s="views">Views</th><th class="r" data-s="read">Median read</th><th class="r" data-s="up">Upvotes</th><th class="r" data-s="ci">Cites</th><th class="r" data-s="rate">Cites per 100 views</th></tr></thead><tbody>${rows.map(r=>{const [cl,t]=delta(r.views,r.prev);
+     return `<tr${+F.cat===r.c.id?' style="outline:2px solid #C85C3A;outline-offset:-2px"':''}><td><span class="tag" style="background:${catColor(r.c.id)}1A;color:${catColor(r.c.id)}">${r.c.display_name}</span></td><td class="r num">${r.pieces}</td><td style="min-width:150px"><div class="hb" style="grid-template-columns:1fr 92px;padding:0"><span class="t"><i style="width:${r.views/mx*100}%;background:${catColor(r.c.id)}"></i></span><span class="v">${r.views} <small class="${cl}">${t}</small></span></div></td><td class="r num">${r.read?mmss(r.read):'–'}</td><td class="r num">${r.up}</td><td class="r num">${r.ci}</td><td class="r num">${r.views>=20?r.rate.toFixed(1):'<span class="sub">under 20 views</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+   <div class="n">${v.length} views · ${up.length} upvotes · ${ci.length} cites in range · the category filter highlights a row</div>`;
+  el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortC={k:th.dataset.s,d:sortC.k===th.dataset.s?-sortC.d:-1};mCatperf(el);});
+}
+function mWords(el){
+  const ci=cites(),n=ci.length;const w=keys('citation_keyword').map(k=>[k,ci.filter(x=>x.keyword===k).length]);
+  let a=0;const arcs=w.map(([k,v])=>{const s=a,e=a+(n?v/n:0);a=e;const r=40,c=50,lg=e-s>.5?1:0,p=t=>[c+r*Math.sin(2*Math.PI*t),c-r*Math.cos(2*Math.PI*t)];const[x1,y1]=p(s),[x2,y2]=p(e-.0001);return v?`<path d="M${x1} ${y1} A${r} ${r} 0 ${lg} 1 ${x2} ${y2}" fill="none" stroke="${COL[k]}" stroke-width="16"/>`:'';}).join('');
+  el.innerHTML=head(el,'Citation keywords','The one word people pick when they cite')+
+   (n>=MIN?`<div class="donut"><svg viewBox="0 0 100 100">${arcs}<text x="50" y="54" text-anchor="middle" style="font:600 16px Space Grotesk;fill:#2C1810">${n}</text></svg><div style="flex:1">${w.map(([k,v])=>`<div class="hb" style="grid-template-columns:1fr 60px"><span class="l"><span class="tag" style="background:${CITEBG[k]};color:${COL[k]}">${L('citation_keyword',k)}</span></span><span class="v">${pct(v,n)}%<small>${v}</small></span></div>`).join('')}</div></div>`:small(n))+`<div class="n">${n} cites in range</div>`;
+}
+function mInterest(el){
+  const sel=DATA.categories.map(c=>[c,DATA.user_categories.filter(u=>u.category_id===c.id).length]);const v=views();const max=Math.max(...sel.map(s=>s[1]));
+  el.innerHTML=head(el,'Said vs did','Categories members picked at sign-up, next to their share of views')+
+   `<div class="lg"><span><i style="background:#D8CBBB"></i>Members who picked it</span><span><i style="background:#C85C3A"></i>Share of views</span></div>`+
+   sel.sort((a,b)=>b[1]-a[1]).map(([c,n])=>{const share=pct(v.filter(x=>piece(x.content_id).category_id===c.id).length,v.length);return `<div class="hb"><span class="l">${c.display_name}</span><span class="t" style="position:relative"><i style="width:${n/max*100}%;background:#D8CBBB"></i><i style="position:absolute;left:0;top:3px;height:4px;width:${share}%;background:#C85C3A"></i></span><span class="v">${n}<small>${share}%</small></span></div>`;}).join('')+
+   `<div class="n">${DATA.profiles.length} members · up to 3 picks each</div>`;
+}
+function mRoles(el){
+  const roles=[['consumer','Consumers','#C85C3A'],['creator','Creators','#534AB7'],['professional','Professionals','#0F6E56']];
+  const ci=cites(),act=uniq([...ci.map(x=>x.cited_by),...ups().map(x=>x.user_id),...comments().map(x=>x.user_id)]);
+  const role=id=>(byId('profiles',id)||{}).contributor_role;
+  el.innerHTML=head(el,'Who’s taking part','Active members and cites by the role they chose at sign-up')+
+   roles.map(([k,l,c])=>{const a=act.filter(id=>role(id)===k).length;return rr(l,a,act.length,c,`${a} members · ${pct(a,act.length)}% · ${ci.filter(x=>role(x.cited_by)===k).length} cites`);}).join('')+
+   `<div class="n">${act.length} active members in range · ${DATA.profiles.filter(p=>p.onboarding_completed).length} of ${DATA.profiles.length} finished onboarding</div>`;
+}
+let sortT={k:'views',d:-1};
+function mTopcontent(el){
+  const v=views(),ci=cites(),up=ups();
+  let rows=DATA.content.filter(c=>F.cat==='all'||c.category_id===+F.cat).map(c=>{const vv=v.filter(x=>x.content_id===c.id);const rd=vv.filter(x=>x.duration_seconds>=10).map(x=>x.duration_seconds);return {c,views:vv.length,read:rd.length?median(rd):0,up:up.filter(x=>x.content_id===c.id).length,ci:ci.filter(x=>x.content_id===c.id).length,w:keys('citation_keyword').map(k=>ci.filter(x=>x.content_id===c.id&&x.keyword===k).length)};}).filter(r=>r.views+r.ci+r.up>0);
+  rows.sort((a,b)=>sortT.d*(a[sortT.k]-b[sortT.k]));rows=rows.slice(0,8);
+  el.innerHTML=head(el,'Top content','Most viewed pieces in range. Click a column to sort.')+
+   (rows.length?`<div class="scroll"><table><thead><tr><th>Piece</th><th class="r" data-s="views">Views</th><th class="r" data-s="read">Median read</th><th class="r" data-s="up">Upvotes</th><th class="r" data-s="ci">Cites</th><th>Cite mix</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.c.title}</b><span class="sub">${r.c.source_creator_name} · ${cat(r.c.category_id).display_name} · ${cap(r.c.source)} ${r.c.content_type}</span></td><td class="r num">${r.views}</td><td class="r num">${r.read?mmss(r.read):'–'}</td><td class="r num">${r.up}</td><td class="r num">${r.ci}</td><td style="min-width:110px">${r.ci?stk(r.w.map((x,i)=>[keys('citation_keyword')[i],x,COL[keys('citation_keyword')[i]]]),r.ci):'<span class="sub">No cites yet</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No activity in this range.</div>');
+  el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortT={k:th.dataset.s,d:sortT.k===th.dataset.s?-sortT.d:-1};mTopcontent(el);});
+}
+function mSources(el){
+  const v=views(),ci=cites();const plats=uniq(DATA.content.map(c=>c.source));
+  const rows=plats.map(p=>{const ids=DATA.content.filter(c=>c.source===p);return {p,n:ids.length,v:v.filter(x=>piece(x.content_id).source===p).length,ci:ci.filter(x=>piece(x.content_id).source===p).length,reach:ids.reduce((a,c)=>a+(c.source_views||0),0)};}).sort((a,b)=>b.v-a.v);
+  const max=Math.max(1,...rows.map(r=>r.v));
+  el.innerHTML=head(el,'Where pieces come from','Views on Hued by original platform')+rows.map(r=>rr(cap(r.p),r.v,max,'#2C1810',`${r.v} views · ${r.n} pieces · ${r.ci} cites`)).join('')+
+   `<div class="n">Outside reach of imported pieces (<code>content.source_views</code>, all time): ${rows.reduce((a,r)=>a+r.reach,0).toLocaleString()} views on their original platforms</div>`;
+}
+
+/* ============================================================
+   6. Brand Threads
+   ============================================================ */
+/* Questions before buying are grouped by fixed word lists (not AI). Edit the lists here. */
+const THEMES=[
+  ['fit','Fit & size',/\b(size|sizes|sizing|fit|fits|runs?|inseam|length|long|short|tall|petite|waist|tight|loose|snug|roomy|between)\b/i,'#534AB7'],
+  ['quality','Quality & fabric',/\b(fabric|quality|wash(es)?|pill(s|ing)?|thin|thick|stitch(ing)?|material|hold(s)? up|see-through|stiff|durable|shrink)\b/i,'#0F6E56'],
+  ['price','Price & value',/\b(price|priced|worth|sale|expensive|cheap|cost|pay)\b|\$/i,'#BA7517'],
+  ['look','Look & styling',/\b(wear|wearing|style|styling|outfit|pair|work|occasion|colou?r|photos?|look)\b/i,'#993556']];
+const themesOf=t=>THEMES.filter(x=>x[2].test(t||'')).map(x=>x[0]);
+const isGood=(e,v)=>[].concat(GOOD[e]).includes(v);
+let sortB={k:'n',d:-1};
+function mBrands(el){
+  const cm=comments(0,{brand:'all'}),cp=comments(1,{brand:'all'});
+  const share=(r,e)=>{const a=r.filter(c=>c[e]);return a.length>=MIN?pct(a.filter(c=>isGood(e==='fit'?'fit_signal':e==='quality'?'quality_signal':'buyer_sentiment',c[e])).length,a.length):null;};
+  let rows=DATA.brands.map(b=>{const r=cm.filter(c=>brandOf(c.thread_id)===b.id),p=cp.filter(c=>brandOf(c.thread_id)===b.id);
+    return {b,products:DATA.brand_threads.filter(t=>t.brand_id===b.id).length,n:r.length,prev:p.length,people:uniq(r.map(c=>c.user_id)).length,ver:r.length>=MIN?pct(r.filter(c=>c.is_verified_buyer).length,r.length):null,tts:share(r,'fit'),q:share(r,'quality'),pos:share(r,'sentiment')};}).filter(r=>r.n||r.prev);
+  rows.sort((a,b)=>sortB.d*((a[sortB.k]??-1)-(b[sortB.k]??-1)));
+  const na='<span class="sub">fewer than '+MIN+'</span>';
+  el.innerHTML=head(el,'Brands by thread activity','Every brand with comments in range. Click a column to sort.')+
+   `<div class="scroll"><table><thead><tr><th>Brand</th><th class="r" data-s="products">Products</th><th class="r" data-s="n">Comments</th><th class="r" data-s="people">People</th><th class="r" data-s="ver">Verified buyers</th><th class="r" data-s="tts">True to size</th><th class="r" data-s="q">Quality as expected or better</th><th class="r" data-s="pos" title="Sentiment is set by software from the comment text">Positive (software)</th></tr></thead><tbody>
+   ${rows.map(r=>{const [cl,t]=delta(r.n,r.prev);return `<tr${F.brand===r.b.id?' style="outline:2px solid #C85C3A;outline-offset:-2px"':''}><td><b>${r.b.name}</b></td><td class="r num">${r.products}</td><td class="r num">${r.n} <span class="${cl}" style="font-size:11px">${t}</span></td><td class="r num">${r.people}</td><td class="r num">${r.ver!=null?r.ver+'%':na}</td><td class="r num">${r.tts!=null?r.tts+'%':na}</td><td class="r num">${r.q!=null?r.q+'%':na}</td><td class="r num">${r.pos!=null?r.pos+'%':na}</td></tr>`;}).join('')}
+   </tbody></table></div><div class="n">${rows.length} brands · ${cm.length} comments in range · each percentage needs at least ${MIN} answers</div>`;
+  el.querySelectorAll('th[data-s]').forEach(th=>th.onclick=()=>{sortB={k:th.dataset.s,d:sortB.k===th.dataset.s?-sortB.d:-1};mBrands(el);});
+}
+function dist(el,title,sub,e,col){
+  const r=comments().filter(c=>c.is_verified_buyer&&c[col]);const v=keys(e).map(k=>[k,r.filter(c=>c[col]===k).length]);const max=Math.max(1,...v.map(x=>x[1]));
+  el.innerHTML=head(el,title,sub)+(r.length>=MIN?v.map(([k,n])=>hb(L(e,k),n,max,COL[k],pct(n,r.length)+'%')).join(''):small(r.length))+`<div class="n">${r.length} verified buyers answered</div>`;
+}
+const mFit=el=>dist(el,'Fit','How verified buyers say it fits','fit_signal','fit');
+const mQuality=el=>dist(el,'Quality','How the quality compared with what buyers expected','quality_signal','quality');
+function mVoices(el){
+  const cm=comments(),ver=cm.filter(c=>c.is_verified_buyer),oth=cm.filter(c=>!c.is_verified_buyer);
+  const row=(l,r)=>{const s=r.filter(c=>c.sentiment);return `<div class="hb"><span class="l">${l}</span>${s.length>=MIN?stk(keys('buyer_sentiment').map(k=>[L('buyer_sentiment',k),s.filter(c=>c.sentiment===k).length,COL[k]]),s.length):'<span class="sub" style="color:var(--faint)">fewer than '+MIN+'</span>'}<span class="v">${r.length}</span></div>`;};
+  el.innerHTML=head(el,'Buyers and askers','Sentiment from verified buyers vs people who haven’t verified a purchase')+legend('buyer_sentiment')+row('Verified buyers',ver)+row('Not verified',oth)+
+   `<div class="n">${oth.filter(c=>c.comment_text.includes('?')).length} of ${oth.length} unverified comments include a question mark: the pre-purchase conversation</div>`;
+}
+function mBycat(el){
+  const r=comments().filter(c=>c.is_verified_buyer&&c.fit);const types=uniq(DATA.brand_threads.map(t=>t.category));
+  el.innerHTML=head(el,'Fit by product type','Verified buyers’ fit answers, by the thread’s product category')+legend('fit_signal')+
+   types.map(ty=>{const x=r.filter(c=>thread(c.thread_id).category===ty);return `<div class="hb"><span class="l">${ty}</span>${x.length>=MIN?stk(keys('fit_signal').map(k=>[L('fit_signal',k),x.filter(c=>c.fit===k).length,COL[k]]),x.length):'<span class="sub" style="color:var(--faint)">fewer than '+MIN+'</span>'}<span class="v">${x.length}</span></div>`;}).join('')+
+   `<div class="n">${r.length} answers · product category is set when the thread is started</div>`;
+}
+function normSize(s){if(!s)return null;const t=s.trim().toUpperCase();const m={SMALL:'S',MEDIUM:'M',LARGE:'L','X-SMALL':'XS','X-LARGE':'XL'};const v=m[t]||t;return ['XS','S','M','L','XL'].includes(v)?v:'other';}
+function mBysize(el){
+  const r=comments().filter(c=>c.is_verified_buyer&&c.fit&&c.size);const other=r.filter(c=>normSize(c.size)==='other');
+  el.innerHTML=head(el,'Fit by size bought','Fit answers by the size buyers typed in')+legend('fit_signal')+
+   ['XS','S','M','L','XL'].map(s=>{const x=r.filter(c=>normSize(c.size)===s);return `<div class="hb"><span class="l">${s}</span>${x.length>=MIN?stk(keys('fit_signal').map(k=>[L('fit_signal',k),x.filter(c=>c.fit===k).length,COL[k]]),x.length):'<span class="sub" style="color:var(--faint)">fewer than '+MIN+'</span>'}<span class="v">${x.length}</span></div>`;}).join('')+
+   `<div class="n">${r.length} buyers shared a size · ${other.length} typed a format that isn’t a letter size (like “${uniq(other.map(c=>c.size)).slice(0,3).join('”, “')||'28'}”), so they’re left out</div>`;
+}
+function mWords2(el){
+  const r=comments().filter(c=>c.comment_text).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,6);
+  const chip=(e,v)=>v?`<span class="tag" style="background:${COL[v]}1A;color:${COL[v]}"${e==='buyer_sentiment'?' title="Set by software from the comment"':''}>${L(e,v)}${e==='buyer_sentiment'?' · software':''}</span>`:'';
+  el.innerHTML=head(el,'In their words','Latest thread comments, as written. Names are never shown.')+
+   (r.length?r.map(c=>{const t=thread(c.thread_id);return `<div class="quote"><p>“${c.comment_text}”</p><div>${c.is_verified_buyer?'<span class="tag" style="background:#2C1810;color:#FFF">Verified buyer</span>':'<span class="tag" style="background:#F3F0EB;color:#857466">Not verified</span>'}${chip('fit_signal',c.fit)}${chip('quality_signal',c.quality)}${chip('buyer_sentiment',c.sentiment)}<span class="sub" style="display:inline;margin-left:4px">${BRANDVIEW()?'':brandName(t.brand_id)+' · '}${t.product_name} · ${new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div>`;}).join(''):'<div class="empty">No comments in this range.</div>')+
+   `<div class="n">From <code>thread_comments.comment_text</code>. Sample text in this preview.</div>`;
+}
+function mNext(el){
+  el.innerHTML=head(el,'Not captured yet','Questions Hued doesn’t record today, so they aren’t shown')+
+   `<ul class="nextl">${[['A picked reason for holding off','today it’s grouped from their own words in “Still deciding”'],['Kept or returned',''],['Worth the price',''],['How it holds up after wear','times worn and condition'],['Fit by height','']].map(([a,b])=>`<li><b>${a}</b>${b?`<span>${b}</span>`:''}</li>`).join('')}</ul>
+   <div class="n">Pilot partners can tell us which to add first.</div>`;
+}
+
+/* ============================================================
+   7. Brand vs market
+   ============================================================ */
+let MKT='same';const MB=3;
+function mBench(el){
+  if(F.brand==='all'){el.innerHTML=head(el,'Brand vs market','Pick a brand to compare')+`<div style="display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px">${DATA.brands.map(b=>`<button class="btn" data-pick="${b.id}">${b.name}</button>`).join('')}</div><div class="n">Where brand data comes from: when someone starts a thread they pick the brand and the product (<code>brand_threads.brand_id</code>). Every number here is the fit, quality and sentiment answers in that brand’s threads (<code>thread_comments</code>). Brands can’t edit, hide or pay to change them.</div>`;el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{F.brand=b.dataset.pick;document.getElementById('fBrand').value=F.brand;render();});return;}
+  const myTypes=uniq(DATA.brand_threads.filter(t=>t.brand_id===F.brand).map(t=>t.category));
+  const inScope=c=>MKT==='all'||myTypes.includes(thread(c.thread_id).category);
+  const cm=comments(0,{brand:'all'}).filter(inScope);
+  const ans=(rs,col)=>rs.filter(c=>c.is_verified_buyer&&c[col]);
+  const M=[['tts','True to size',true,rs=>ans(rs,'fit'),c=>c.fit==='true_to_size','<code>fit</code> = true_to_size, verified buyers'],
+    ['q','Quality as expected or better',true,rs=>ans(rs,'quality'),c=>isGood('quality_signal',c.quality),'<code>quality</code> = better_than_expected or as_expected, verified buyers'],
+    ['pos','Positive sentiment (set by software)',true,rs=>rs.filter(c=>c.sentiment),c=>c.sentiment==='positive','<code>sentiment</code> = positive, set by software from each comment'],
+    ['ver','Comments from verified buyers',true,rs=>rs,c=>c.is_verified_buyer,'<code>is_verified_buyer</code> = true, all comments'],
+    ['small','Runs small',false,rs=>ans(rs,'fit'),c=>c.fit==='runs_small','<code>fit</code> = runs_small, verified buyers']];
+  const per=DATA.brands.map(b=>{const rs=cm.filter(c=>brandOf(c.thread_id)===b.id);const o={b,n:rs.length};M.forEach(([k,,,base,hit])=>{const d=base(rs);o[k]={hit:d.filter(hit).length,of:d.length,v:d.length>=MIN?d.filter(hit).length/d.length:null};});return o;}).filter(o=>o.n);
+  const me=per.find(p=>p.b.id===F.brand)||{n:0};const others=per.filter(p=>p.b.id!==F.brand);
+  const fmt=x=>x.v!=null?Math.round(x.v*100)+'%':'<span class="sub" style="display:inline">'+x.hit+'/'+x.of+'</span>';
+  el.innerHTML=head(el,`${brandName(F.brand)} vs market`,'Each grey tick is another brand. The dot is this brand. For “runs small”, lower is better.')+
+   `<div class="mkt"><span>Market =</span><div class="seg"><button data-mkt="same" class="${MKT==='same'?'on':''}">Same product types (${myTypes.join(', ')})</button><button data-mkt="all" class="${MKT==='all'?'on':''}">All product types</button></div></div>`+
+   M.map(([k,l,good])=>{const vals=others.map(p=>p[k].v).filter(x=>x!=null);const m=vals.length>=MB?median(vals):null;const v=me[k]?me[k].v:null;
+     const col=v==null||m==null?'#B3A190':((v>=m)===good?'#0F6E56':'#A8492C');
+     return `<div class="bm"><span>${l}</span><div class="rail">${vals.map(o=>`<i style="left:${o*100}%"></i>`).join('')}${v!=null?`<b style="left:${v*100}%;background:${col}"></b>`:''}</div><span class="v">${v!=null?`<b class="num" style="color:${col}">${Math.round(v*100)}%</b>`:`<small>fewer than ${MIN} answers</small>`}<small>${m!=null?`market median ${Math.round(m*100)}% · ${vals.length} brand${vals.length===1?'':'s'}`:`no market yet: ${vals.length} of ${MB} brands`}</small></span></div>`;}).join('')+
+   `<details class="mk" open><summary>What makes up the market</summary>
+    <p>The market is every other brand on Hued with Brand Threads comments in the last ${F.days} days${MKT==='same'?`, in the same product types as ${brandName(F.brand)} (${myTypes.join(', ')})`:''}. For each brand we work out the share below from its own comments, then take the middle value (the median) across brands, so one big brand can’t set the market alone. A brand with fewer than ${MIN} answers for a measure is shown as a raw count and left out of that median, and no median is shown until at least ${MB} brands qualify.</p>
+    <div class="scroll"><table><thead><tr><th>Brand</th><th class="r">Comments</th>${M.map(([k,l])=>`<th class="r">${l}</th>`).join('')}</tr></thead><tbody>
+    ${[me,...others.sort((a,b)=>b.n-a.n)].filter(p=>p.b).map((p,i)=>`<tr${p.b.id===F.brand?' style="background:#FDF3EE"':''}><td><b>${p.b.id===F.brand?p.b.name:'Another brand '+i}</b>${p.b.id===F.brand?'<span class="sub">this brand, not in the median</span>':''}</td><td class="r num">${p.n}</td>${M.map(([k])=>`<td class="r num">${fmt(p[k])}</td>`).join('')}</tr>`).join('')}
+    <tr><td><b>Market median</b><span class="sub">middle value of the brands above</span></td><td></td>${M.map(([k])=>{const vv=others.map(p=>p[k].v).filter(x=>x!=null);const m=vv.length>=MB?median(vv):null;return `<td class="r num"><b>${m!=null?Math.round(m*100)+'%':'<span class="sub" style="display:inline">needs '+MB+' brands</span>'}</b></td>`;}).join('')}</tr>
+    </tbody></table></div>
+    <div class="n">Columns: ${M.map(([,l,,,,d])=>`<b>${l}</b>: ${d}`).join(' · ')}. Tables: <code>thread_comments</code> → <code>brand_threads</code> (brand_id, category) → <code>brands</code>.</div>
+    <div class="n">“Market” means brands talked about on Hued, not the whole fashion market or sales data. Other brands are never named in a partner’s view.</div></details>`;
+  el.querySelectorAll('[data-mkt]').forEach(b=>b.onclick=()=>{MKT=b.dataset.mkt;mBench(el);});
+}
+
+/* ============================================================
+   8. Content pipeline
+   ============================================================ */
+const subs=()=>DATA.content_submissions.filter(s=>inWin(s.submitted_at)||s.status==='pending');
+function mReview(el){
+  const s=subs();const st=keys('submission_status').map(k=>[k,s.filter(x=>x.status===k).length]);const max=Math.max(1,...st.map(x=>x[1]));
+  el.innerHTML=head(el,'Review outcomes','Submissions in range by status')+st.map(([k,n])=>hb(L('submission_status',k),n,max,COL[k])).join('')+
+   `<div class="n">${s.length} submissions · ${pct(s.filter(x=>x.status==='approved').length,s.filter(x=>x.status!=='pending').length)}% of decided pieces approved</div>`;
+}
+function mChecks(el){
+  const s=subs().filter(x=>x.status!=='pending');const ap=s.filter(x=>x.status==='approved');
+  const rows=[['Passed category check',s.filter(x=>x.category_check_passed).length,s.length],['Passed helpfulness check',s.filter(x=>x.helpfulness_check_passed).length,s.length],['Rights confirmed by submitter',s.filter(x=>x.rights_confirmed).length,s.length],['Approved after moving category',ap.filter(x=>x.original_category&&x.original_category!==x.category).length,ap.length]];
+  el.innerHTML=head(el,'Review checks','What reviewers checked on every decided piece')+rows.map(([l,a,b])=>rr(l,a,b,'#2C1810',`${a} of ${b}`)).join('')+
+   `<div class="n">From the review checkboxes in the admin queue</div>`;
+}
+function mSpeed(el){
+  const d=DATA.content_submissions.filter(x=>x.reviewed_at&&inWin(x.submitted_at)).map(x=>(new Date(x.reviewed_at)-new Date(x.submitted_at))/36e5).filter(h=>h>=0);
+  const med=median(d),in48=d.filter(h=>h<=48).length;
+  el.innerHTML=head(el,'Time to decision','From submission to approved or sent back')+
+   (d.length?`<div style="display:flex;gap:24px;align-items:flex-end"><div><b class="num" style="font-size:30px">${Math.round(med)}h</b><div style="font-size:12px;color:var(--mute)">median</div></div><div><b class="num" style="font-size:30px">${pct(in48,d.length)}%</b><div style="font-size:12px;color:var(--mute)">within 48 hours</div></div></div>`:'<div class="empty">No decisions in this range.</div>')+
+   `<div class="n">${d.length} decisions · <code>submitted_at</code> to <code>reviewed_at</code></div>`;
+}
+function mReasons(el){
+  const ids=new Set(DATA.content_submissions.filter(s=>inWin(s.submitted_at)).map(s=>s.id));
+  const h=DATA.content_submission_history.filter(x=>x.to_status==='rejected'&&ids.has(x.submission_id));
+  const rows=DATA.admin_review_reasons.map(r=>[r.label,h.filter(x=>x.reason_code===r.code).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);const max=Math.max(1,...rows.map(x=>x[1]));
+  el.innerHTML=head(el,'Why pieces were sent back','The reason the reviewer picked, from the logged history')+(rows.length?rows.map(([l,v])=>`<div class="rr"><span>${l}</span><div class="hb" style="grid-template-columns:1fr 40px;padding-top:2px"><span class="t"><i style="width:${v/max*100}%;background:#A8492C"></i></span><span class="v">${v}</span></div></div>`).join(''):'<div class="empty">Nothing sent back in this range.</div>')+`<div class="n">${h.length} sent back in range · every status change is logged with the reviewer</div>`;
+}
+function mLinks(el){
+  const s=subs().filter(x=>x.submission_type==='link');const ty=uniq(subs().map(x=>x.submission_type));
+  el.innerHTML=head(el,'Formats and link health','How pieces arrive, and whether imported links still work')+
+   ty.map(t=>{const n=subs().filter(x=>x.submission_type===t).length;return hb(t==='link'?'Pasted link':'Uploaded file',n,subs().length,'#2C1810');}).join('')+
+   `<div style="height:8px"></div>${legend('link_status')}<div class="hb"><span class="l">Links</span>${stk(keys('link_status').map(k=>[L('link_status',k),s.filter(x=>x.link_status===k).length,COL[k]]),s.length)}<span class="v">${s.length}</span></div>`+
+   `<div class="n">${s.filter(x=>x.link_status==='broken').length} broken · links are checked automatically after submission</div>`;
+}
+
+const MODS={split:mSplit,products:mProducts,reading:mReading,taking:mTaking,catperf:mCatperf,words:mWords,interest:mInterest,roles:mRoles,topcontent:mTopcontent,sources:mSources,brands:mBrands,fit:mFit,quality:mQuality,voices:mVoices,bycat:mBycat,bysize:mBysize,words2:mWords2,next:mNext,bench:mBench,review:mReview,checks:mChecks,speed:mSpeed,reasons:mReasons,links:mLinks};
+
+/* ============================================================
+   9. Data dictionary
+   ============================================================ */
+const OFFER={hes:'Why customers hesitate',words:'In their words',paid:'Separate from paid promotion',sale:'Never for sale',expert:'Grounded in expertise',consumer:'Consumer-driven',pd:'Product & Design',merch:'Merchandising',mkt:'Digital Marketing'};
+const DICT=[
+ ['ins-bought','Bought it (brand view)','Product with the most buyer fit answers: true to size count, most common quality','thread_comments.fit, quality, is_verified_buyer, thread_id → brand_threads','Shows nothing until a product has 5+ buyer answers.',['merch','pd','words']],
+ ['ins-deciding','Still deciding (brand view)','Top question theme from people without a verified purchase, plus the latest one','thread_comments.comment_text where is_verified_buyer = false','Grouped by fixed word lists in the page code, not AI. Edit THEMES to change them.',['hes','words']],
+ ['ins-newest','Since your newest thread (brand view)','Comments, people and buyers since the newest product thread started','brand_threads.created_at, thread_comments','',['mkt','merch']],
+ ['ins-brandsup','Brands getting talked about (team view)','Brands with the biggest rise in comments','thread_comments → brand_threads.brand_id → brands','A lead list for pilot outreach.',['sale']],
+ ['split','Bought it vs still deciding','Fit, quality and sentiment from buyers next to question themes from everyone else','thread_comments (is_verified_buyer, fit, quality, sentiment, comment_text)','“Still deciding” means no verified purchase, not proven non-buyers. Sentiment is set by software from the comment text, not picked by the commenter, and is labeled that way wherever it shows.',['hes','words','merch']],
+ ['products','Your products (brand view)','Per-product comments, buyers, fit, quality, sentiment and top question theme','brand_threads, thread_comments','',['merch','pd']],
+ ['ticker','Fashion Trend Ticker','Top tags by activity and change vs the prior period','content_submissions.tags → content_views, content_upvotes, citations','Hued activity only. Not outside search or social trends. content.trending_score exists but its formula isn’t documented, so it isn’t shown.',['consumer','mkt','pd']],
+ ['kpis','KPI tiles','Views, median read time, time on Hued, active members, cites, thread comments','content_views (viewed_at, duration_seconds), activity_sessions.total_seconds, citations, content_upvotes, thread_comments','Read time ignores views under 10 seconds.',['consumer']],
+   ['ins-learn','What to commission next (team view)','Category with the most cites per published piece, and the leading cite word','citations.keyword, content.category_id, content','',['mkt','pd']],
+ ['ins-attention','Where attention turns into help (team view)','Reading time vs cites per 100 reads, by category','content_views.duration_seconds, citations, content.category_id','',['mkt','pd']],
+ ['reading','Reading','Weekly views and reading minutes','content_views','Includes signed-out readers. content_views has no user_id.',['mkt']],
+ ['taking','Taking part','Weekly upvotes, cites, thread comments','content_upvotes.upvoted_at, citations.created_at, thread_comments.created_at','',['mkt','consumer']],
+ ['catperf','Category performance','Views, median read, upvotes, cites, cites per 100 views','content.category_id → categories, content_views, content_upvotes, citations','',['pd','mkt']],
+ ['words','Citation keywords','Insightful / Actionable / Inspiring mix','citations.keyword','',['mkt','expert']],
+ ['interest','Said vs did','Sign-up picks vs share of views','user_categories, content_views','',['pd','consumer']],
+ ['roles','Who’s taking part','Active members and cites by role','profiles.contributor_role, onboarding_completed','',['expert','consumer']],
+ ['topcontent','Top content','Most viewed pieces with read time and cite mix','content, content_views, content_upvotes, citations','',['mkt','expert']],
+ ['sources','Where pieces come from','Views on Hued by platform, plus outside reach','content.source, content.source_views','source_views is the original platform’s count, all time.',['mkt']],
+ ['brands','Brands by thread activity','Comments, people, verified share, fit, quality, sentiment per brand','brands, brand_threads.brand_id, thread_comments','',['merch','pd','sale']],
+    ['bycat','Fit by product type','Fit by thread product category','thread_comments.fit, brand_threads.category','',['pd','merch']],
+ ['bysize','Fit by size bought','Fit by letter size','thread_comments.size, fit','size is free text, so non-letter sizes are left out.',['pd','merch']],
+ ['words2','In their words','Latest comments as written, with their answers','thread_comments.comment_text','No names or usernames shown.',['words','mkt']],
+ ['next','Not captured yet','Questions with no column today','–','See “What Hued doesn’t capture”.',['hes']],
+ ['bench','Brand vs market','A brand’s rates against the median of every other brand, by default in the same product types; the card lists every brand in the market and its numbers','thread_comments (fit, quality, sentiment, is_verified_buyer) → brand_threads (brand_id, category) → brands','Market = other brands on Hued, not outside sales data. Median across brands, each needs 5+ answers. pilot_partners has no brand link, so the partner picks their brand.',['merch','pd','mkt','sale']],
+ ['review','Review outcomes','Approved, sent back, waiting','content_submissions.status','Status values assumed until confirmed.',['expert','sale']],
+ ['checks','Review checks','Category and helpfulness checks, rights, recategorized','content_submissions.category_check_passed, helpfulness_check_passed, rights_confirmed, original_category','',['expert']],
+ ['speed','Time to decision','Median hours, share within 48 hours','content_submissions.submitted_at, reviewed_at','',['expert']],
+ ['reasons','Why pieces were sent back','Reviewer reasons from the log','content_submission_history.reason_code → admin_review_reasons.label','',['expert','sale']],
+ ['links','Formats and link health','Upload vs link, link status','content_submissions.submission_type, link_status','',['expert']]
+];
+const UNUSED=[['citation_requests','Requests vs confirmed cites. Not shown until what a request means is written down.'],['analytics_events','Topic, category and source per event. Not shown until the event types are documented.'],['engagement_events','A combined activity log. Duplicates the tables above.'],['daily_stats','Daily totals. The dashboard counts from the raw rows instead so filters work.'],['content.trending_score, engagement_score','Formula not documented.'],['user_sessions','Overlaps activity_sessions.']];
+const NOT=[['Why people hold off, as a picked answer','No concern column. The dashboard groups unverified comments by keywords instead.'],['Kept or returned','No kept column.'],['Worth the price','No value column.'],['Holding up after wear','No wear or condition columns.'],['Height','Not asked.'],['Paid or gifted content','content_submissions has no disclosure column.'],['Sales, carts, checkout','Hued sees verified purchases, not a brand’s sales.'],['Search terms','Not stored.'],['Age, gender, location','Not asked at sign-up.']];
+const TEAMONLY=new Set(['kpis','ins-learn','ins-attention','ins-brandsup','reading','taking','catperf','words','interest','roles','topcontent','sources','brands','next','review','checks','speed','reasons','links']);
+function drawer(focus){
+  const bv=BRANDVIEW();
+  const of=k=>`<span class="of${['pd','merch','mkt'].includes(k)?' t':''}">${OFFER[k]}</span>`;
+  document.getElementById('db').innerHTML=`
+  <h4>Rules every number follows</h4>
+  <ul style="font-size:12.5px;color:var(--ink-2);padding-left:18px;line-height:1.7">
+   <li>Only tables and columns in Hued’s live database. Nothing is estimated, typed in or edited by hand: every number is counted from raw rows each time the page loads.</li><li>Partner view shows one brand. In production, row-level security on that brand (<code>pilot_partners.brand_id</code>) enforces it, not the page.</li>
+   <li>Each module shows how many rows it’s based on.</li>
+   <li>Percentages need at least ${MIN} answers, so no single person sets a number.</li>
+   <li>Changes compare the selected range with the same length of time just before it.</li>
+   <li>Brand partnerships never change what’s shown.</li>
+  </ul>
+  <h4>Modules and what they’re built from</h4>
+  <div class="scroll"><table class="dict"><thead><tr><th>Module</th><th>Table and columns</th><th>Note</th><th>Delivers</th></tr></thead><tbody>
+  ${DICT.filter(([id])=>!bv||!TEAMONLY.has(id)).map(([id,n,what,src,note,off])=>`<tr id="dk-${id}"${focus===id?' class="hl"':''}><td><b>${n}</b><span class="sub">${what}</span></td><td><code>${src}</code></td><td>${note||'–'}</td><td>${off.map(of).join('')}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${bv?'':`<h4>Option lists</h4>
+  <div class="scroll"><table class="dict"><tbody>${Object.entries(ENUMS).map(([e,v])=>`<tr><td><code>${e}</code></td><td>${Object.keys(v).map(k=>`<code>${k}</code>`).join(' ')}</td><td>${ASSUMED.includes(e)?'<span class="dv">Assumed, to confirm</span>':'<span class="ok">Confirmed</span>'}</td></tr>`).join('')}</tbody></table></div>
+`}${bv?'':`<h4>Captured but not shown yet</h4>
+  <div class="nocap">${UNUSED.map(([a,b])=>`<div><b><code>${a}</code></b>${b}</div>`).join('')}</div>
+`}<h4>What Hued doesn’t capture</h4>
+  <div class="nocap">${NOT.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+  ${bv?'':`<h4>Rows behind this view</h4>
+  <div class="scroll"><table class="dict"><tbody>${['profiles','user_categories','categories','content','content_views','content_upvotes','citations','activity_sessions','brands','brand_threads','thread_comments','content_submissions','content_submission_history','admin_review_reasons'].map(t=>`<tr><td><code>${t}</code></td><td class="r num">${DATA[t].length}</td></tr>`).join('')}</tbody></table></div>`}`;
+  if(focus){const r=document.getElementById('dk-'+focus);if(r)setTimeout(()=>r.scrollIntoView({block:'center',behavior:'smooth'}),80);}
+}
+
+/* ============================================================
+   10. Controls
+   ============================================================ */
+const PARTNER=new URLSearchParams(location.search).get('partner');
+function initControls(){
+  const fb=document.getElementById('fBrand');
+  fb.innerHTML=(PARTNER?'':'<option value="all">All of Hued (team)</option>')+DATA.brands.filter(b=>!PARTNER||b.id===PARTNER).map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  if(PARTNER){F.brand=PARTNER;document.getElementById('scopeWrap').style.display='none';}
+  fb.value=F.brand;
+  document.getElementById('fCat').innerHTML='<option value="all">All categories</option>'+DATA.categories.map(c=>`<option value="${c.id}">${c.display_name}</option>`).join('');
+  const sb=document.getElementById('srcBadge');sb.textContent=DATA.live?'Live':'Sample data';sb.classList.toggle('livebadge',!!DATA.live);
+}
+document.getElementById('fBrand').onchange=e=>{F.brand=e.target.value;render();scrollTo({top:0});};
+document.getElementById('fCat').onchange=e=>{F.cat=e.target.value;render();};
+document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{F.days=+b.dataset.d;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));render();});
+function render(){
+  const bv=BRANDVIEW();document.body.classList.toggle('scope-brand',bv);document.body.classList.toggle('scope-all',!bv);
+  document.getElementById('asof').textContent=`Last ${F.days} days · ${DATA.live?'live, updated':'data as of'} ${NOW.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+  document.getElementById('whoami').textContent=PARTNER?'Signed in as Pilot Partner':bv?'Hued team · previewing a partner view':'Hued team';
+  scopehead();kpis();insights();ticker();
+  document.querySelectorAll('[data-m]').forEach(el=>{const sc=el.closest('[data-scope]');if(sc&&sc.dataset.scope!==(bv?'brand':'all'))return;MODS[el.dataset.m](el);});
+}
+const dr=document.getElementById('drawer'),sc=document.getElementById('scrim');
+const open=f=>{drawer(f);dr.classList.add('on');sc.classList.add('on');dr.setAttribute('aria-hidden','false');};
+const close=()=>{dr.classList.remove('on');sc.classList.remove('on');dr.setAttribute('aria-hidden','true');};
+['dict','navDict','mDict'].forEach(id=>document.getElementById(id).onclick=e=>{e.preventDefault();open();});
+document.getElementById('dx').onclick=close;sc.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+document.addEventListener('click',e=>{const b=e.target.closest('.src');if(b&&b.dataset.ck)open(b.dataset.ck);});
+document.getElementById('exp').onclick=()=>{
+  const cm=comments();const rows=[['brand','product','product_category','comments','verified_buyers',...keys('fit_signal').map(k=>'fit_'+k),...keys('quality_signal').map(k=>'quality_'+k),...keys('buyer_sentiment').map(k=>'sentiment_'+k)]];
+  DATA.brand_threads.forEach(t=>{const r=cm.filter(c=>c.thread_id===t.id);if(!r.length)return;const v=r.filter(c=>c.is_verified_buyer);const hide=v.length<MIN;
+    rows.push([brandName(t.brand_id),t.product_name,t.category,r.length,v.length,...keys('fit_signal').map(k=>hide?'':v.filter(c=>c.fit===k).length),...keys('quality_signal').map(k=>hide?'':v.filter(c=>c.quality===k).length),...keys('buyer_sentiment').map(k=>r.length<MIN?'':r.filter(c=>c.sentiment===k).length)]);});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`hued_brand_threads_last_${F.days}_days.csv`;a.click();};
+const secs=['overview','threads','benchmark','hub','pipeline'];
+addEventListener('scroll',()=>{let cur='overview';secs.forEach(id=>{const el=document.getElementById(id);if(el.offsetParent&&el.getBoundingClientRect().top<120)cur=id;});document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));},{passive:true});
+(async function boot(){
+  if(CONFIG.supabaseUrl&&CONFIG.supabaseKey){try{DATA=await loadLive();NOW=new Date(DATA.asOf);}catch(e){console.warn('Live data failed, showing sample rows',e);}}
+  initControls();render();
+})();
+</script>
+</body>
+</html>

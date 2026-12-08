@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hued · Submit Content</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  Writes (to be merged with the live schema):
+    submissions   format (video | link | article), url | file | body, title, description,
+                  category, tags[], paid_or_gifted (bool), rights_confirmed (bool), status = 'pending'
+  Review: hued2_admin_queue.html, rules in hued2_reviewer_guidelines.html.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#F5F0E8;--paper:#FAF7F2;--line:#E8E0D5;--ink:#2C1810;--ink-2:#5A4A40;--mute:#7A685B;--accent:#C85C3A;--accent-dk:#A8492C;--green:#0F6E56;--nav:62px;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+button,input,select,textarea{font-family:inherit;}
+.ang{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);}
+.ang-s{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);}
+
+.nav{height:var(--nav);display:flex;align-items:center;gap:30px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--cream);position:sticky;top:0;z-index:60;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);}
+.brand svg{width:26px;height:32px;}
+.brand b{font-family:'Playfair Display',serif;font-size:23px;font-weight:700;}
+.nl{display:flex;gap:26px;}
+.nl a{font-size:14.5px;color:var(--mute);text-decoration:none;font-weight:500;}
+.nl a.on{color:var(--accent);}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:18px;}
+.back{font-size:13.5px;color:var(--mute);text-decoration:none;}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;max-width:1180px;margin:0 auto;padding:32px 28px 90px;}
+.k{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:10px;}
+h1{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:600;line-height:1.04;letter-spacing:-.035em;margin-bottom:10px;}
+h1 em{color:var(--accent);font-style:normal;}
+.lead{font-size:16.5px;color:var(--ink-2);max-width:600px;margin-bottom:28px;}
+
+.step{background:#FFF;padding:24px 26px;margin-bottom:12px;}
+.step-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;}
+.step-n{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:500;color:var(--accent);letter-spacing:-.03em;}
+.step h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600;letter-spacing:-.02em;}
+.step-s{font-size:14.5px;color:var(--mute);margin-bottom:16px;}
+
+/* format choice (kept from the original three tabs) */
+.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.fmt{border:none;background:var(--paper);text-align:left;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:background .15s;}
+.fmt svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;flex-shrink:0;}
+.fmt b{display:block;font-family:'Space Grotesk',sans-serif;font-size:16.5px;font-weight:600;letter-spacing:-.01em;}
+.fmt span{display:block;font-size:13px;color:var(--mute);line-height:1.35;}
+.fmt:hover{background:#F1EADF;}
+.fmt.on{background:var(--ink);color:var(--cream);}
+.fmt.on span{color:#CDBDAE;}
+.pane{display:none;}
+.pane.on{display:block;}
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;border:1.5px dashed #D4C8B8;background:var(--paper);padding:28px 20px;text-align:center;cursor:pointer;}
+.upload svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.7;margin-bottom:4px;}
+.upload:hover{border-color:var(--accent);}
+.upload b{display:block;font-size:15px;font-weight:700;color:var(--ink-2);}
+.upload u{color:var(--accent);text-underline-offset:3px;}
+.upload span{display:block;font-size:13px;color:var(--mute);}
+.upload.done{border-style:solid;border-color:#1D9E75;background:#E1F5EE;}
+.upload.done b{color:var(--green);}
+
+.f{margin-top:14px;}
+.f:first-child{margin-top:0;}
+.f label{display:block;font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;}
+.f label i{font-style:normal;font-weight:400;color:var(--mute);}
+.inp{width:100%;border:1px solid var(--line);background:var(--paper);padding:12px 14px;font-size:15.5px;color:var(--ink);outline:none;}
+.inp:focus{border-color:var(--accent);background:#FFF;}
+textarea.inp{min-height:110px;resize:vertical;}
+textarea.inp.big{min-height:220px;}
+.count{font-size:12.5px;color:var(--mute);text-align:right;margin-top:4px;}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;}
+.hint.good{color:var(--green);}
+.hint.warn{color:var(--accent-dk);}
+.lp{display:none;gap:12px;align-items:center;background:var(--ink);color:var(--cream);padding:12px 14px;margin-top:10px;}
+.lp.on{display:flex;}
+.lp i{width:60px;height:44px;flex-shrink:0;background:linear-gradient(135deg,#BA7517,#7A4A0C);}
+.lp small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#B3A190;font-weight:700;}
+.lp b{font-size:14px;font-weight:500;}
+
+.opts{display:flex;flex-wrap:wrap;gap:6px;}
+.opts button{border:none;background:var(--paper);padding:9px 14px;font-size:14.5px;font-weight:500;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.opts button i{width:9px;height:10px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
+.opts button:hover{background:#F1EADF;}
+.opts button.on{background:var(--ink);color:var(--cream);}
+
+/* step 3: short, scannable checks */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;}
+.col{background:var(--paper);padding:14px 16px;}
+.col b{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;margin-bottom:6px;}
+.col b em{font-style:normal;width:20px;height:20px;display:grid;place-items:center;font-size:12px;color:#FFF;}
+.col.yes b em{background:#1D9E75;}
+.col.no b em{background:var(--accent);}
+.col ul{list-style:none;}
+.col li{font-size:14px;color:var(--ink-2);padding:3px 0 3px 14px;position:relative;line-height:1.45;}
+.col li::before{content:'';position:absolute;left:0;top:11px;width:5px;height:5px;background:var(--mute);}
+.q{margin-top:16px;}
+.ql{font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.qs{font-size:13.5px;color:var(--mute);margin-bottom:8px;line-height:1.5;}
+.note{display:none;margin-top:10px;background:#FBEFE9;padding:12px 14px;border-left:4px solid var(--accent);font-size:14px;color:var(--ink-2);line-height:1.5;}
+.note.on{display:block;}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--paper);padding:14px 16px;cursor:pointer;margin-top:16px;}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex-shrink:0;}
+.check b{display:block;font-size:14.5px;}
+.check span{display:block;font-size:13.5px;color:var(--mute);line-height:1.5;}
+details.more{margin-top:16px;}
+details.more summary{font-size:13.5px;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+details.more div{margin-top:10px;font-size:14px;color:var(--ink-2);line-height:1.6;}
+details.more p{margin-top:6px;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none;}
+.btn.p{background:var(--accent);color:#FFF;}
+.btn.p:hover{background:var(--accent-dk);}
+.btn.d{background:var(--ink);color:var(--cream);}
+.btn.g{background:#FFF;color:var(--ink);}
+.btn:disabled{background:#E3C2B6;cursor:default;}
+.post{width:100%;padding:16px;font-size:16px;margin-top:6px;}
+.missing{font-size:13.5px;color:var(--mute);text-align:center;margin-top:10px;}
+.signin-note{font-size:14px;color:var(--mute);text-align:center;margin-top:6px;}
+.signin-note a{color:var(--accent);font-weight:700;}
+
+/* side */
+.side{position:sticky;top:calc(var(--nav) + 24px);align-self:start;}
+.card{background:var(--ink);color:var(--cream);padding:22px;}
+.card .k{color:#F0997B;}
+.card h3{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-bottom:12px;}
+.tile{background:#FFF;color:var(--ink);overflow:hidden;}
+.tile .cover{height:110px;position:relative;background:#BA7517;}
+.tile .cover span{position:absolute;left:10px;top:10px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#FFF;background:rgba(0,0,0,.35);padding:3px 7px;}
+.tile .cover em{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#FFF;font-weight:700;}
+.tile .body{padding:12px 14px 14px;}
+.tile .t{font-family:'Playfair Display',serif;font-size:18px;line-height:1.2;font-weight:700;margin-bottom:6px;min-height:22px;}
+.tile .t.empty{color:#B3A190;}
+.tile .m{font-size:12px;color:var(--mute);margin-bottom:8px;}
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chips span{font-family:'Space Mono',monospace;font-size:10px;line-height:1;padding:4px 8px;border-radius:100px;}
+.bar-lead{font-size:14px;color:#CDBDAE;line-height:1.55;margin:-4px 0 16px;}
+.ladder{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.ladder li{position:relative;display:flex;align-items:center;gap:10px;width:var(--w);min-width:200px;background:rgba(255,255,255,.07);padding:10px 12px;}
+.ladder li:last-child{background:var(--accent);}
+.ladder li:last-child span span{color:#FBE3D9;}
+.ladder b{display:block;font-family:'Space Grotesk',sans-serif;font-size:15.5px;font-weight:600;color:var(--cream);line-height:1.2;}
+.ladder li span span{display:block;font-size:12.5px;color:#B3A190;line-height:1.4;}
+.ladder em{position:absolute;right:10px;top:8px;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#F0997B;font-weight:700;}
+.hx{width:12px;height:14px;flex-shrink:0;background:#F0997B;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
+.ladder li:last-child .hx{background:#FFF;}
+.card .chips{margin:10px 0 0 40px;}
+.badge{display:flex;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#CDBDAE;line-height:1.45;}
+.badge b{color:var(--cream);font-weight:600;}
+.how{margin-top:16px;display:flex;flex-direction:column;}
+.how div{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;line-height:1.5;color:#CDBDAE;}
+.how div i{font-style:normal;width:26px;height:26px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--cream);font-size:13px;}
+.how b{color:var(--cream);font-weight:500;}
+.trust{background:#FFF;padding:16px 18px;margin-top:12px;font-size:14px;color:var(--ink-2);line-height:1.55;border-left:4px solid #1D9E75;}
+.trust b{color:var(--ink);}
+
+.success{display:none;background:#FFF;padding:32px 30px;}
+.success.on{display:block;}
+.success h2{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;letter-spacing:-.03em;margin:6px 0 8px;}
+.success p{color:var(--ink-2);margin-bottom:18px;}
+.next{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
+.next div{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;background:var(--paper);padding:12px 14px;}
+.next i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;background:var(--accent);color:#FFF;font-family:'Space Grotesk',sans-serif;font-weight:600;}
+.next b{display:block;font-size:15px;}
+.next span{font-size:13.5px;color:var(--mute);}
+.success .row{display:flex;gap:8px;flex-wrap:wrap;}
+
+@media (max-width:980px){.nl{display:none;}.wrap{grid-template-columns:1fr;}.side{position:static;}}
+@media (max-width:640px){
+  .nav{padding:0 16px;}.back{display:none;}
+  .wrap{padding:22px 16px 70px;gap:20px;}
+  h1{font-size:34px;}
+  .step{padding:20px 18px;}
+  .formats,.two{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="hued_01_landing.html" aria-label="Hued home"><svg id="mark" viewBox="0 0 100 120"></svg><b>Hued</b></a>
+  <div class="nl"><a class="on" href="hued2_knowledge_hub_logo.html">Knowledge Hub</a><a href="hued2_brand_threads.html">Brand Threads</a><a href="hued_03_how_it_works.html">How It Works</a><a href="hued_13_profile.html">Profile</a></div>
+  <div class="nav-r"><a class="back" href="index.html">← All Pages</a><a class="back" href="hued2_knowledge_hub_logo.html">← Back to Knowledge Hub</a></div>
+</nav>
+
+<div class="wrap">
+<main>
+  <div class="k">Knowledge Hub · Submit</div>
+  <h1>Share what you know.<br><em>Teach one useful thing.</em></h1>
+  <p class="lead">A video, a link to your post, or a written piece. A person reads every piece within 48 hours.</p>
+
+  <form id="form" autocomplete="off" novalidate>
+    <!-- 01 format -->
+    <section class="step ang">
+      <div class="step-h"><span class="step-n">01</span><h2>What are you sharing?</h2></div>
+      <div class="step-s">Pick a format.</div>
+      <div class="formats" role="tablist">
+        <button type="button" class="fmt ang-s on" data-f="video" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="1"/><path d="M16 10l5-3v10l-5-3"/></svg><span><b>Video</b><span>Upload a file</span></span></button>
+        <button type="button" class="fmt ang-s" data-f="link" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span><b>Social link</b><span>TikTok, Instagram, YouTube…</span></span></button>
+        <button type="button" class="fmt ang-s" data-f="article" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M8 11h8M8 15h8M8 7h4"/></svg><span><b>Article</b><span>Write it here</span></span></button>
+      </div>
+      <div class="pane on" data-p="video">
+        <label class="upload" id="upload"><input type="file" accept="video/*" hidden id="file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><b id="upT">Drop your video here, or <u>browse</u></b><span id="upS">MP4, MOV or WebM · up to 500 MB</span></label>
+      </div>
+      <div class="pane" data-p="link">
+        <div class="f"><label for="url">Link to your post</label><input class="inp" id="url" placeholder="https://"></div>
+        <div class="lp" id="lp"><i></i><div><small id="lpSrc">Source</small><b>Title and thumbnail come in automatically</b></div></div>
+        <div class="hint" id="urlHint">It has to be your own post. We check that the link opens before review.</div>
+      </div>
+      <div class="pane" data-p="article">
+        <div class="f"><label for="body">Your article</label><textarea class="inp big" id="body" placeholder="Start with the takeaway, then explain why it works."></textarea><div class="count"><span id="cnt">0</span> characters · 600 minimum</div></div>
+      </div>
+    </section>
+
+    <!-- 02 details -->
+    <section class="step ang">
+      <div class="step-h"><span class="step-n">02</span><h2>Tell people what they'll learn</h2></div>
+      <div class="step-s">This is what shows on the card in the hub.</div>
+      <div class="f"><label for="title">Title</label><input class="inp" id="title" maxlength="80" placeholder="e.g. How a blazer should fit at the shoulder"></div>
+      <div class="f"><label for="desc">One-line summary <i>(optional)</i></label><input class="inp" id="desc" maxlength="140" placeholder="The takeaway in a sentence"></div>
+      <div class="f"><label>Category</label><div class="opts" id="cats"></div><div class="hint">Pick what it's mostly about. A reviewer can move it if another fits better.</div></div>
+      <div class="f"><label for="tags">Tags <i>(optional)</i></label><input class="inp" id="tags" placeholder="denim, tailoring, petite"></div>
+    </section>
+
+    <!-- 03 checks -->
+    <section class="step ang">
+      <div class="step-h"><span class="step-n">03</span><h2>What to say, and what to leave out</h2></div>
+      <div class="step-s">The same instinct as getting dressed.</div>
+      <div class="two">
+        <div class="col yes ang-s"><b><em>✓</em>What lands</b><ul><li>One thing people can try or check</li><li>The why behind it</li><li>Your own experience, and what you learned</li></ul></div>
+        <div class="col no ang-s"><b><em>–</em>What to leave out</b><ul><li>Hauls or outfit posts without the advice</li><li>A title the piece doesn't get to</li><li>Makeup, fitness and lifestyle, which have other homes</li></ul></div>
+      </div>
+
+      <div class="q">
+        <div class="ql">Was any of this paid for or gifted?</div>
+        <div class="qs">Naming brands is fine. Hued works with brands, so readers need to know what's paid.</div>
+        <div class="opts" id="paid"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes, and it says so</button><button type="button" data-v="unsure">Yes, but it isn't labeled</button></div>
+        <div class="note" id="paidNote">Add <b>#ad</b>, <b>sponsored</b> or <b>gifted</b> in the post or video first, then submit. Pieces built around a discount code or something you sell aren't a fit for the hub.</div>
+      </div>
+
+      <label class="check" for="rights"><input type="checkbox" id="rights"><span><b>I made this, or I have permission to share it.</b><span>Love someone else's post? Send them to Hued so they can share it in their own name.</span></span></label>
+
+      <details class="more"><summary>More about review</summary><div>
+        <p><b>Broken links.</b> If your link stops working after it's live, the piece is paused and we'll ask you to fix it. Nothing is deleted.</p>
+        <p><b>Quality.</b> A phone video is fine. It only matters if the sound or picture gets in the way.</p>
+        <p><b>Advice that could cause harm</b>, like care steps that damage fabric, comes back with a note on how to fix it.</p>
+      </div></details>
+    </section>
+
+    <button type="submit" class="btn p post ang-s" id="submit" disabled>Submit for review</button>
+    <div class="missing" id="missing"></div>
+    <div class="signin-note">You'll need to <a href="hued_16_signin.html?return=hued2_submit_content.html">sign in</a> to submit.</div>
+  </form>
+
+  <section class="success ang" id="success" aria-live="polite">
+    <div class="k">Submitted for review</div>
+    <h2>Sent. Thank you for sharing.</h2>
+    <p>A person will read it within 48 hours, and you'll hear back either way.</p>
+    <div class="next">
+      <div><i>1</i><span><b>Category check</b><span>Does it fit the topic you picked?</span></span></div>
+      <div><i>2</i><span><b>Helpfulness check</b><span>Is there something people can take with them?</span></span></div>
+      <div><i>✓</i><span><b>Live, or a note on what would help</b><span>By email and on your profile.</span></span></div>
+    </div>
+    <div class="row"><a class="btn d ang-s" href="hued2_knowledge_hub_logo.html">Back to Knowledge Hub</a><button type="button" class="btn g ang-s" id="again">Submit Another</button></div>
+  </section>
+</main>
+
+<aside class="side">
+  <div class="card ang">
+    <div class="k">How a piece grows</div>
+    <h3>Great style is edited. So is great advice.</h3>
+    <p class="bar-lead">Like a good outfit, the strongest pieces know what to keep and what to leave out. Here's how a piece finds its people.</p>
+    <ol class="ladder">
+      <li style="--w:100%"><i class="hx"></i><span><b>Shared</b><span>Your idea, in your words.</span></span><em>You start here</em></li>
+      <li style="--w:84%"><i class="hx"></i><span><b>Live on Hued</b><span>Read by a person, then out in the hub.</span></span></li>
+      <li style="--w:66%"><i class="hx"></i><span><b>Cited</b><span>Someone tried it, and it worked for them.</span></span></li>
+      <li style="--w:48%"><i class="hx"></i><span><b>Most cited</b><span>The pieces people keep coming back to.</span></span></li>
+    </ol>
+    <div class="how">
+      <div><i>▲</i><span><b>An upvote</b> says “I liked this.”</span></div>
+      <div><i>❝</i><span><b>A cite</b> says “this helped me,” in one word:</span></div>
+    </div>
+    <div class="chips"><span style="background:#EEEDFE;color:#3C3489">Insightful</span><span style="background:#E1F5EE;color:#085041">Actionable</span><span style="background:#FBE9E3;color:#9C3B1E">Inspiring</span></div>
+  </div>
+  <div class="trust ang-s"><b>A person reads every piece within 48 hours.</b> If it's not quite there yet, you'll get a note on what would help, and you can share it again.</div>
+</aside>
+</div>
+
+<script>
+/* logo (same mark as Brand Threads) */
+const LOGO=[[0,0,'#65E57E'],[0,1,'#5ACCB6'],[-2,1,'#C47EA8'],[-2,2,'#F27A5D'],[-1,2,'#A586D1'],[-3,3,'#F9AA31'],[-1,3,'#6AB0E5'],[-3,4,'#F5E322']];
+(function(){const P=26,RH=P*Math.sqrt(3)/2,W=24,H=W*2/Math.sqrt(3);const pts=LOGO.map(([q,r])=>({x:P*(q+r/2),y:RH*r}));const mx=Math.min(...pts.map(p=>p.x)),my=Math.min(...pts.map(p=>p.y));const m=document.getElementById('mark');
+  m.setAttribute('viewBox',`${-W/2-1} ${-H/2-1} ${Math.max(...pts.map(p=>p.x))-mx+W+2} ${Math.max(...pts.map(p=>p.y))-my+H+2}`);
+  m.innerHTML=LOGO.map(([q,r,c],i)=>{const x=pts[i].x-mx,y=pts[i].y-my;return `<polygon points="${[[0,-H/2],[W/2,-H/4],[W/2,H/4],[0,H/2],[-W/2,H/4],[-W/2,-H/4]].map(([a,b])=>`${(x+a).toFixed(1)},${(y+b).toFixed(1)}`).join(' ')}" fill="${c}"/>`;}).join('');})();
+
+const CATS=[['Styling','#BA7517'],['Fit & Sizing','#534AB7'],['Sustainability','#0F6E56'],['Wardrobe','#712B13'],['Occasion','#3B6D11'],['Cultural Awareness','#444441'],['Body Positivity','#993556']];
+const S={format:'video',file:false,url:'',body:'',title:'',cat:null,paid:null,rights:false};
+const $=id=>document.getElementById(id);
+
+/* format */
+document.querySelectorAll('.fmt').forEach(b=>b.onclick=()=>{
+  S.format=b.dataset.f;
+  document.querySelectorAll('.fmt').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===S.format));
+  update();
+});
+$('file').onchange=e=>{const f=e.target.files[0]; if(!f) return; S.file=true; $('upload').classList.add('done'); $('upT').textContent='✓ '+f.name; $('upS').textContent='Ready to submit'; update();};
+$('url').oninput=e=>{
+  S.url=e.target.value.trim(); const ok=/^https?:\/\/[^\s.]+\.[^\s]{2,}/.test(S.url);
+  const host=ok?S.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'';
+  $('lp').classList.toggle('on',ok); $('lpSrc').textContent=host||'Source';
+  $('urlHint').className='hint'+(ok?' good':(S.url?' warn':''));
+  $('urlHint').textContent=ok?'✓ Link opens. It has to be your own post.':(S.url?'That doesn’t look like a full link yet.':'It has to be your own post. We check that the link opens before review.');
+  update();
+};
+$('body').oninput=e=>{S.body=e.target.value; $('cnt').textContent=S.body.length; update();};
+$('title').oninput=e=>{S.title=e.target.value.trim(); update();};
+
+/* category */
+$('cats').innerHTML=CATS.map(([n,c])=>`<button type="button" data-v="${n}"><i style="background:${c}"></i>${n}</button>`).join('');
+$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.v; $('cats').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); update();});
+
+/* paid or gifted */
+$('paid').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.paid=b.dataset.v; $('paid').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('paidNote').classList.toggle('on',S.paid==='unsure'); update();});
+$('rights').onchange=e=>{S.rights=e.target.checked; update();};
+
+function update(){
+  const content = S.format==='video'?S.file : S.format==='link'?/^https?:\/\/[^\s.]+\.[^\s]{2,}/.test(S.url) : S.body.length>=600;
+  const need=[];
+  if(!content) need.push(S.format==='video'?'a video':S.format==='link'?'a working link':'600+ characters');
+  if(!S.title) need.push('a title'); if(!S.cat) need.push('a category');
+  if(!S.paid) need.push('the paid or gifted answer'); else if(S.paid==='unsure') need.push('a disclosure label');
+  if(!S.rights) need.push('the rights check');
+  $('submit').disabled=need.length>0;
+  $('missing').textContent=need.length?'Still needed: '+need.join(', ')+'.':'Ready when you are.';
+}
+$('form').onsubmit=e=>{e.preventDefault(); if($('submit').disabled) return; $('form').style.display='none'; $('success').classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});};
+$('again').onclick=()=>location.reload();
+update();
+</script>
+</body>
+</html>
