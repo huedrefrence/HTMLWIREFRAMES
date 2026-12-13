@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E8">
   <title>Hued — Landing Page</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -56,6 +57,41 @@
     .ft{font-size:11px;color:#B09880;}
     .ft-links{display:flex;gap:20px;}
     .back{font-size:11px;color:#C85C3A;text-decoration:none;display:inline-block;margin:12px 48px;font-weight:500;}
+    /* ===== PHONE LAYER (<=760px). Desktop is unchanged. ===== */
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    a,button,.pil{-webkit-tap-highlight-color:rgba(200,92,58,.14)}
+    @media (hover:none){.pil:hover{background:#FAF7F2}.pil.active:hover{background:#2C1810}.nav-cta:hover{background:transparent;color:#C85C3A}}
+    @media (max-width:760px){
+      .back{display:inline-flex;align-items:center;min-height:40px;margin:2px 20px 0;font-size:12px}
+      .nav{position:static;flex-wrap:wrap;padding:8px max(20px,env(safe-area-inset-left)) 2px;row-gap:0}
+      .nav-cta{min-height:40px;display:inline-flex!important;align-items:center;padding:0 16px;font-size:13px}
+      .nav-links{order:3;width:100%;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 -12px}
+      .nav-links::-webkit-scrollbar{display:none}
+      .nl{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}
+      .hero{padding:44px 20px 48px}
+      .h1,.h1i{font-size:clamp(36px,10.6vw,56px)}
+      .sub{font-size:15.5px;margin-bottom:28px}
+      .btns{flex-direction:column;align-items:stretch;max-width:340px;margin:0 auto;gap:10px}
+      .btn-p,.btn-g{display:flex!important;align-items:center;justify-content:center;min-height:48px;font-size:14px}
+      .pillars{padding:44px 20px}
+      .pil-eye{margin-bottom:24px}
+      .pil-grid{grid-template-columns:minmax(0,1fr)}
+      .pil{border-right:none;border-bottom:0.5px solid #E8E0D5;padding:26px 22px}
+      .pil:last-of-type{border-bottom:none}
+      .pil-icon{font-size:26px;margin-bottom:10px}
+      .pil-desc{font-size:14px}
+      .pil-arrow{font-size:13px;margin-top:14px}
+      .reveal.open{max-height:640px}            /* panel opens directly under the tapped card (moved by script) */
+      .rev-inner{padding:26px 22px}
+      .rev-tag{font-size:11px}
+      .rev-h{font-size:23px}
+      .rev-body{font-size:14px}
+      .belt{flex-direction:column;align-items:flex-start;gap:14px;padding:26px 20px}
+      .belt-cta{min-height:44px;display:inline-flex!important;align-items:center;padding:0 22px;font-size:13px}
+      .footer{flex-direction:column;align-items:flex-start;gap:10px;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
+      .ft-links{flex-wrap:wrap;gap:6px 20px}
+      .ft{font-size:12px}
+    }
   </style>
 </head>
 <body>
@@ -117,6 +153,13 @@
       [1,2,3].forEach(i=>{document.getElementById('p'+i).classList.remove('active');document.getElementById('r'+i).classList.remove('open');});
       document.getElementById('p'+n).classList.add('active');document.getElementById('r'+n).classList.add('open');a=n;
     }
+    /* Phones: cards stack, so each detail panel moves directly under its own card. */
+    (function(){
+      const mq = matchMedia('(max-width:760px)'), home = document.querySelector('.pillars');
+      function place(){ [1,2,3].forEach(i=>{ const r=document.getElementById('r'+i), p=document.getElementById('p'+i);
+        if(mq.matches) p.after(r); else home.appendChild(r); }); }
+      (mq.addEventListener ? mq.addEventListener('change',place) : mq.addListener(place)); place();
+    })();
   </script>
 </body>
 </html>

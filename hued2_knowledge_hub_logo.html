@@ -50,6 +50,14 @@ a{color:#C85C3A}a:hover{color:#A8492C}
   .herotl button span{font-size:7px!important;overflow-wrap:normal!important;word-break:keep-all}
   .clocks{padding:9px 16px!important}
 }
+
+/* Clock ticker: scrolls left continuously; copies are added by script so the loop never shows a gap */
+.marq{display:flex;width:max-content;animation:marq var(--marq-dur,40s) linear infinite;will-change:transform}
+.mset{display:flex;align-items:center;gap:48px;padding-right:48px;flex:none}
+.mset>span{flex:none}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--marq-shift,50%)))}}
+@media (hover:hover){.clocks:hover .marq{animation-play-state:paused}}
+@media (prefers-reduced-motion: reduce){.clocks{overflow-x:auto!important;scrollbar-width:none}.marq{animation:none!important}}
 /* =====================================================================
    PHONE LAYER (<=760px). Desktop rendering is untouched.
    Same technique as Brand Threads: one layout, dimensions scaled for
@@ -106,9 +114,7 @@ aside.panel{height:100vh!important;height:100dvh!important;overscroll-behavior:c
   a[href="hued2_submit_content.html"]:not([style*="padding"]){display:inline-flex;align-items:center;min-height:44px}
   footer{flex-direction:column;align-items:flex-start;padding:32px 20px!important}
   footer a{display:inline-flex;align-items:center;min-height:44px}
-  .clocks{overflow-x:auto!important;scrollbar-width:none;padding:9px 16px calc(9px + env(safe-area-inset-bottom))!important}
-  .clocks::-webkit-scrollbar{display:none}
-  .clocks>span:first-child{display:none}
+  .clocks{padding:9px 0 calc(9px + env(safe-area-inset-bottom))!important}
 }
 /* Phones in landscape wider than 760px (e.g. iPhone 16 Pro Max at 838x390): keep the desktop
    side-by-side hero, but fit the pinned stage to the screen height so the timeline stays visible. */
@@ -556,7 +562,7 @@ ${(t.isAF) ? `
 <span>Hued · 2026</span>
 <span style="display:flex;gap:20px"><a href="hued_03_how_it_works.html" style="color:#7A685B">How It Works</a><a href="hued2_submit_content.html" style="color:#7A685B">Submission Guidelines</a></span>
 </footer>
-<div class="clocks" style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:9px 48px;background:#2C1810;color:#C9B9A8;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden"><span style="flex:none">“Hued” · Knowledge<span style="letter-spacing:-.22em">,</span> fabricated by people</span><span style="display:flex;gap:18px;flex:none"><span>New York <b data-tz="America/New_York" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Los Angeles <b data-tz="America/Los_Angeles" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Paris <b data-tz="Europe/Paris" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Milan <b data-tz="Europe/Rome" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Tokyo <b data-tz="Asia/Tokyo" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Hồ Chí Minh <b data-tz="Asia/Ho_Chi_Minh" style="font-weight:400;color:#F5F0E8">--:--</b></span></span></div>
+<div class="clocks" aria-label="Local times in fashion capitals" style="display:block;padding:9px 0;background:#2C1810;color:#C9B9A8;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden"><div class="marq"><div class="mset"><span style="flex:none">“Hued” · Knowledge<span style="letter-spacing:-.22em">,</span> fabricated by people</span><span style="display:flex;gap:18px;flex:none"><span>New York <b data-tz="America/New_York" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Los Angeles <b data-tz="America/Los_Angeles" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Paris <b data-tz="Europe/Paris" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Milan <b data-tz="Europe/Rome" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Tokyo <b data-tz="Asia/Tokyo" style="font-weight:400;color:#F5F0E8">--:--</b></span><span aria-hidden="true">·</span><span>Hồ Chí Minh <b data-tz="Asia/Ho_Chi_Minh" style="font-weight:400;color:#F5F0E8">--:--</b></span></span></div></div></div>
 
 <button class="scrim" data-ev-click="${reg(close)}" aria-label="Close reader" tabIndex="${h(scrimTab)}" data-b-tabIndex="${'scrimTab'}" style="${h(scrimStyle)}" data-b-style="${'scrimStyle'}"></button>
 <aside class="panel" aria-label="Reader" aria-hidden="${h(panelHidden)}" data-b-aria-hidden="${'panelHidden'}" style="${h(panelStyle)}" data-b-style="${'panelStyle'}">@@READER@@</aside>
@@ -574,7 +580,7 @@ ${(hasOpen) ? `
 <div style="display:flex;align-items:center;gap:14px;padding:18px 0;margin-top:24px;border-top:0.5px solid #E8E0D5;border-bottom:0.5px solid #E8E0D5;flex-wrap:wrap">
 <span style="width:48px;height:48px;border-radius:6px;background:${h(op.bg)};color:${h(op.tc)};font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center">${h(op.ini)}</span>
 <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:700">${h(op.by)}</span><span style="font-size:13px;color:#7A685B">${h(op.date)} · ${h(op.lenLabel)}</span></span>
-<a href="${h(op.fullHref)}" data-b-href="${'op.fullHref'}" style="margin-left:auto;font-size:13px;font-weight:500;text-decoration:none">Open on ${h(op.src)} ↗</a>
+<a href="${h(op.fullHref)}" data-b-href="${'op.fullHref'}" style="margin-left:auto;font-size:13px;font-weight:500;text-decoration:none">Open on ${h(op.src)}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="margin-left:5px;vertical-align:0"><path d="M2.5 1.5h6v6M8.5 1.5L1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div>
 <div style="${h(coverStyle)}" data-b-style="${'coverStyle'}">
 <span class="art" style="${h(op.artA)}" data-b-style="${'op.artA'}"></span><span class="art" style="${h(op.artB)}" data-b-style="${'op.artB'}"></span>
@@ -594,7 +600,7 @@ ${(op.more) ? `<div style="position:absolute;left:0;right:0;bottom:0;height:60px
 <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${((op.tags)||[]).map((g, i2) => `<span style="font-size:10px;padding:4px 11px;border-radius:100px;background:${h(g.bg)};color:${h(g.tc)}">${h(g.l)} × ${h(g.n)}</span>`).join('')}</div>
 </div>
 <div style="display:flex;gap:8px">
-<button data-ev-click="${reg(upvote)}" style="${h(upStyle)}" data-b-style="${'upStyle'}">▲ Upvote</button>
+<button data-ev-click="${reg(upvote)}" style="${h(upStyle)}" data-b-style="${'upStyle'}"><svg width="9" height="8" viewBox="0 0 10 9" aria-hidden="true" style="margin-right:6px;vertical-align:0"><path d="M5 0L10 9H0Z" fill="currentColor"/></svg>Upvote</button>
 <button data-ev-click="${reg(openCite)}" style="font:inherit;font-size:12px;font-weight:500;color:#FFF;background:#C85C3A;padding:9px 22px;border-radius:100px;border:none;cursor:pointer">${h(citeLabel)}</button>
 </div>
 </div>
@@ -641,7 +647,7 @@ function apply(){
 function clocks(){ document.querySelectorAll('[data-tz]').forEach(el=>{ try{ el.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:el.dataset.tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()); }catch(e){} }); }
 function schedule(){ if(!__sched){ __sched=true; requestAnimationFrame(apply);} }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ev-click]'); if(!el) return; const f=__fns[+el.getAttribute('data-ev-click')]; if(f) f(e);});
-comp=new Component({}); render(); comp.componentDidMount&&comp.componentDidMount(); clocks(); setInterval(clocks,20000); function hopLogo(){ const g=document.getElementById('hlogo'); if(!g) return; g.querySelectorAll('.htile,.hshadow').forEach(el=>{ el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }); } document.addEventListener('click',e=>{ if(e.target.closest && e.target.closest('#hlogo') && comp.state.hp>0.9) hopLogo(); }); let __hopped=false; setInterval(()=>{ const v=comp.state.hp; if(v>0.975 && !__hopped){ __hopped=true; hopLogo(); } if(v<0.85) __hopped=false; },120); 
+comp=new Component({}); render(); comp.componentDidMount&&comp.componentDidMount(); clocks(); (function tick(){ setTimeout(()=>{ clocks(); tick(); }, 60000 - Date.now() % 60000 + 30); })(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) clocks(); }); function hopLogo(){ const g=document.getElementById('hlogo'); if(!g) return; g.querySelectorAll('.htile,.hshadow').forEach(el=>{ el.classList.remove('hop'); void el.getBoundingClientRect(); el.classList.add('hop'); }); } document.addEventListener('click',e=>{ if(e.target.closest && e.target.closest('#hlogo') && comp.state.hp>0.9) hopLogo(); }); let __hopped=false; setInterval(()=>{ const v=comp.state.hp; if(v>0.975 && !__hopped){ __hopped=true; hopLogo(); } if(v<0.85) __hopped=false; },120); 
 
 
 /* Phones: keep the active category chip in view; move each section's sketch sheet behind its cards. */
@@ -656,6 +662,23 @@ comp=new Component({}); render(); comp.componentDidMount&&comp.componentDidMount
   new MutationObserver(syncChip).observe(document.getElementById('app'),{subtree:true,attributes:true,attributeFilter:['aria-current']});
   let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(placeSheets,150); });
   if(document.fonts) document.fonts.ready.then(placeSheets); placeSheets();
+})();
+
+/* Clock ticker: enough copies to fill any screen width; speed constant (~42px/s) on every screen. */
+(function(){
+  const box=document.querySelector('.clocks'), track=box&&box.querySelector('.marq'); if(!track) return;
+  const first=track.querySelector('.mset');
+  function build(){
+    track.querySelectorAll('.mset:not(:first-child)').forEach(n=>n.remove());
+    const w=first.getBoundingClientRect().width; if(!w) return;
+    const copies=Math.ceil(box.clientWidth / w) + 1;
+    for(let i=0;i<copies;i++){ const c=first.cloneNode(true); c.setAttribute('aria-hidden','true'); track.appendChild(c); }
+    track.style.setProperty('--marq-shift', w+'px');
+    track.style.setProperty('--marq-dur', (w/42).toFixed(1)+'s');
+    if(typeof clocks==='function') clocks();
+  }
+  let t; addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(build,200); });
+  if(document.fonts) document.fonts.ready.then(build); build();
 })();
 </script>
 </body>
