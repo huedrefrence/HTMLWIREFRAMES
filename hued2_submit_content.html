@@ -117,6 +117,8 @@ details.more p{margin-top:6px;}
 .btn:disabled{background:#E3C2B6;cursor:default;}
 .post{width:100%;padding:16px;font-size:16px;margin-top:6px;}
 .missing{font-size:13.5px;color:var(--mute);text-align:center;margin-top:10px;}
+details.grow summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;margin:0}details.grow summary::-webkit-details-marker{display:none}details.grow summary::after{content:"+";font-size:18px;line-height:1}details.grow[open] summary::after{content:"–"}details.grow[open] summary{margin-bottom:10px}
+.tfill{font-size:12.5px;color:var(--mute);margin-top:6px;display:none}.tfill.on{display:block}
 .signin-note{font-size:14px;color:var(--mute);text-align:center;margin-top:6px;}
 .signin-note a{color:var(--accent);font-weight:700;}
 
@@ -216,7 +218,7 @@ details.more p{margin-top:6px;}
     <section class="step ang">
       <div class="step-h"><span class="step-n">02</span><h2>Tell people what they'll learn</h2></div>
       <div class="step-s">This is what shows on the card in the hub.</div>
-      <div class="f"><label for="title">Title</label><input class="inp" id="title" maxlength="80" placeholder="e.g. How a blazer should fit at the shoulder"></div>
+      <div class="f"><label for="title">Title</label><input class="inp" id="title" maxlength="80" placeholder="e.g. How a blazer should fit at the shoulder"><div class="tfill" id="tfill">Filled in from your post's caption. Edit it so it says what people will learn.</div></div>
       <div class="f"><label for="desc">One-line summary <i>(optional)</i></label><input class="inp" id="desc" maxlength="140" placeholder="The takeaway in a sentence"></div>
       <div class="f"><label>Category</label><div class="opts" id="cats"></div><div class="hint">Pick what it's mostly about. A reviewer can move it if another fits better.</div></div>
       <div class="f"><label for="tags">Tags <i>(optional)</i></label><input class="inp" id="tags" placeholder="denim, tailoring, petite"></div>
@@ -267,7 +269,7 @@ details.more p{margin-top:6px;}
 
 <aside class="side">
   <div class="card ang">
-    <div class="k">How a piece grows</div>
+    <details class="grow"><summary class="k">How a piece grows</summary>
     <h3>Great style is edited. So is great advice.</h3>
     <p class="bar-lead">Like a good outfit, the strongest pieces know what to keep and what to leave out. Here's how a piece finds its people.</p>
     <ol class="ladder">
@@ -281,6 +283,7 @@ details.more p{margin-top:6px;}
       <div><i>❝</i><span><b>A cite</b> says “this helped me,” in one word:</span></div>
     </div>
     <div class="chips"><span style="background:#EEEDFE;color:#3C3489">Insightful</span><span style="background:#E1F5EE;color:#085041">Actionable</span><span style="background:#FBE9E3;color:#9C3B1E">Inspiring</span></div>
+    </details>
   </div>
   <div class="trust ang-s"><b>A person reads every piece within 48 hours.</b> If it's not quite there yet, you'll get a note on what would help, and you can share it again.</div>
 </aside>
@@ -310,11 +313,13 @@ $('url').oninput=e=>{
   const host=ok?S.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'';
   $('lp').classList.toggle('on',ok); $('lpSrc').textContent=host||'Source';
   $('urlHint').className='hint'+(ok?' good':(S.url?' warn':''));
+  if(ok&&!S.title&&!S.titleTyped){/* wireframe: production reads the caption through the platform's official oEmbed (TikTok, YouTube, Instagram) */
+    const cap='The 3 measurements I take before buying jeans online';$('title').value=cap;S.title=cap;$('tfill').classList.add('on');}
   $('urlHint').textContent=ok?'✓ Link opens. It has to be your own post.':(S.url?'That doesn’t look like a full link yet.':'It has to be your own post. We check that the link opens before review.');
   update();
 };
 $('body').oninput=e=>{S.body=e.target.value; $('cnt').textContent=S.body.length; update();};
-$('title').oninput=e=>{S.title=e.target.value.trim(); update();};
+$('title').oninput=e=>{S.title=e.target.value.trim();S.titleTyped=true;$('tfill').classList.remove('on'); update();};
 
 /* category */
 $('cats').innerHTML=CATS.map(([n,c])=>`<button type="button" data-v="${n}"><i style="background:${c}"></i>${n}</button>`).join('');
@@ -334,8 +339,21 @@ function update(){
   $('submit').disabled=need.length>0;
   $('missing').textContent=need.length?'Still needed: '+need.join(', ')+'.':'Ready when you are.';
 }
-$('form').onsubmit=e=>{e.preventDefault(); if($('submit').disabled) return; $('form').style.display='none'; $('success').classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});};
-$('again').onclick=()=>location.reload();
+$('form').onsubmit=e=>{e.preventDefault(); if($('submit').disabled) return; sessionStorage.removeItem('huedDraft'); $('form').style.display='none'; $('success').classList.add('on'); window.scrollTo({top:0,behavior:'smooth'});};
+$('again').onclick=()=>{sessionStorage.removeItem('huedDraft');location.reload()};
+/* keep what was typed through sign-in (a chosen video file can't be kept by the browser; we ask for it again) */
+document.querySelector('.signin-note a').addEventListener('click',()=>{
+  sessionStorage.setItem('huedDraft',JSON.stringify({S,v:{url:$('url').value,body:$('body').value,title:$('title').value,desc:$('desc').value,tags:$('tags').value}}));});
+(function(){const d=JSON.parse(sessionStorage.getItem('huedDraft')||'null');if(!d)return;
+  document.querySelector(`.fmt[data-f="${d.S.format}"]`)?.click();
+  for(const [k,v] of Object.entries(d.v)){$(k).value=v;}
+  $('url').dispatchEvent(new Event('input'));$('body').dispatchEvent(new Event('input'));
+  S.title=d.v.title.trim();S.titleTyped=d.S.titleTyped;
+  if(d.S.cat)$('cats').querySelector(`[data-v="${d.S.cat}"]`)?.click();
+  if(d.S.paid)$('paid').querySelector(`[data-v="${d.S.paid}"]`)?.click();
+  if(d.S.rights){$('rights').checked=true;S.rights=true;}
+  update();
+  $('upS').textContent=d.S.format==='video'&&d.S.file?'Choose the video again after signing in':$('upS').textContent;})();
 update();
 </script>
 </body>
