@@ -170,6 +170,8 @@ button{font-family:inherit;}
 .opts button{border:none;background:#F3ECE1;padding:8px 12px;font-size:13.5px;font-weight:500;color:var(--ink-2);cursor:pointer;}
 .opts button.on{background:var(--ink);color:var(--cream);}
 .cmp-row{display:flex;gap:8px;}
+.cmp-rc{display:grid;gap:6px;margin-top:12px;font-size:13px;color:var(--mute);}.cmp-rc input{padding:8px;font-size:14px;}
+.cmp-pilot{background:var(--paper);border-left:3px solid var(--accent);padding:10px 12px;font-size:14.5px;margin-bottom:10px;}
 .cmp input,.cmp textarea{width:100%;border:1px solid var(--line);background:var(--paper);padding:10px 12px;font-family:inherit;font-size:15px;color:var(--ink);outline:none;}
 .cmp input:focus,.cmp textarea:focus{border-color:var(--accent);}
 .cmp textarea{min-height:84px;resize:vertical;margin-top:12px;}
@@ -237,16 +239,16 @@ const TYPES=['Bottoms','Outerwear','Footwear','Knitwear','Tops'];
 const TYPE_COL={Bottoms:'#7A4A0C',Outerwear:'#2F2876',Footwear:'#43170A',Knitwear:'#063F31',Tops:'#5E1C33'};
 // thread_feed rows
 const MOCK_FEED=[
- {thread_id:'t01',brand_slug:'atelier-okoro',product_name:'Pleated wide trouser',product_type:'Bottoms',considering:9,bought:12,wearing:7,top_concern:'fit',fit_signal:'Runs long',value_signal:'Worth it',quality_signal:'Holding up',posts:28,last_activity:'2h ago',brand_replied:true},
- {thread_id:'t02',brand_slug:'atelier-okoro',product_name:'Boxy wool overshirt',product_type:'Outerwear',considering:14,bought:6,wearing:3,top_concern:'value',fit_signal:'True to size',value_signal:'Worth it on sale',quality_signal:'Too early to tell',posts:23,last_activity:'5h ago',brand_replied:true},
- {thread_id:'t03',brand_slug:'atelier-okoro',product_name:'Linen camp shirt',product_type:'Tops',considering:4,bought:5,wearing:4,top_concern:'quality',fit_signal:'Runs large',value_signal:'Worth it',quality_signal:'Wrinkles easily',posts:13,last_activity:'1d ago',brand_replied:false},
- {thread_id:'t04',brand_slug:'nori-knit',product_name:'Merino crew neck',product_type:'Knitwear',considering:6,bought:8,wearing:6,top_concern:'quality',fit_signal:'True to size',value_signal:'Worth it on sale',quality_signal:'Pills after washing',posts:20,last_activity:'3h ago',brand_replied:true},
- {thread_id:'t05',brand_slug:'nori-knit',product_name:'Chunky cardigan',product_type:'Knitwear',considering:11,bought:3,wearing:1,top_concern:'utility',fit_signal:'Runs large',value_signal:'Too early to tell',quality_signal:'Too early to tell',posts:15,last_activity:'8h ago',brand_replied:false},
- {thread_id:'t06',brand_slug:'fieldline',product_name:'Leather loafer mule',product_type:'Footwear',considering:5,bought:5,wearing:4,top_concern:'fit',fit_signal:'Size up half',value_signal:'Worth it',quality_signal:'Breaks in well',posts:14,last_activity:'1d ago',brand_replied:false},
- {thread_id:'t07',brand_slug:'fieldline',product_name:'Canvas court sneaker',product_type:'Footwear',considering:7,bought:2,wearing:2,top_concern:'utility',fit_signal:'True to size',value_signal:'Worth it',quality_signal:'Too early to tell',posts:11,last_activity:'2d ago',brand_replied:false},
- {thread_id:'t08',brand_slug:'slow-hem',product_name:'Straight leg denim',product_type:'Bottoms',considering:10,bought:9,wearing:5,top_concern:'fit',fit_signal:'Runs small',value_signal:'Worth it',quality_signal:'Holding up',posts:24,last_activity:'40m ago',brand_replied:true},
- {thread_id:'t09',brand_slug:'slow-hem',product_name:'Wide leg chino',product_type:'Bottoms',considering:3,bought:4,wearing:2,top_concern:'fit',fit_signal:'Runs long',value_signal:'Worth it on sale',quality_signal:'Holding up',posts:9,last_activity:'3d ago',brand_replied:false},
- {thread_id:'t10',brand_slug:'maison-ebi',product_name:'Cropped trench',product_type:'Outerwear',considering:12,bought:3,wearing:2,top_concern:'value',fit_signal:'True to size',value_signal:'Not worth full price',quality_signal:'Holding up',posts:17,last_activity:'6h ago',brand_replied:false}
+ {thread_id:'t01',brand_slug:'atelier-okoro',product_name:'Pleated wide trouser',product_type:'Bottoms',considering:9,bought:12,wearing:7,top_concern:'fit',fit_signal:'Runs small',quality_signal:'Good',posts:28,last_activity:'2h ago',brand_replied:true},
+ {thread_id:'t02',brand_slug:'atelier-okoro',product_name:'Boxy wool overshirt',product_type:'Outerwear',considering:14,bought:6,wearing:3,top_concern:'value',fit_signal:'True to size',quality_signal:'Good',posts:23,last_activity:'5h ago',brand_replied:true},
+ {thread_id:'t03',brand_slug:'atelier-okoro',product_name:'Linen camp shirt',product_type:'Tops',considering:4,bought:5,wearing:4,top_concern:'quality',fit_signal:'Runs large',quality_signal:'Fair',posts:13,last_activity:'1d ago',brand_replied:false},
+ {thread_id:'t04',brand_slug:'nori-knit',product_name:'Merino crew neck',product_type:'Knitwear',considering:6,bought:8,wearing:6,top_concern:'quality',fit_signal:'True to size',quality_signal:'Fair',posts:20,last_activity:'3h ago',brand_replied:true},
+ {thread_id:'t05',brand_slug:'nori-knit',product_name:'Chunky cardigan',product_type:'Knitwear',considering:11,bought:3,wearing:1,top_concern:'utility',fit_signal:'Runs large',quality_signal:'Good',posts:15,last_activity:'8h ago',brand_replied:false},
+ {thread_id:'t06',brand_slug:'fieldline',product_name:'Leather loafer mule',product_type:'Footwear',considering:5,bought:5,wearing:4,top_concern:'fit',fit_signal:'Runs small',quality_signal:'Excellent',posts:14,last_activity:'1d ago',brand_replied:false},
+ {thread_id:'t07',brand_slug:'fieldline',product_name:'Canvas court sneaker',product_type:'Footwear',considering:7,bought:2,wearing:2,top_concern:'utility',fit_signal:'True to size',quality_signal:'Good',posts:11,last_activity:'2d ago',brand_replied:false},
+ {thread_id:'t08',brand_slug:'slow-hem',product_name:'Straight leg denim',product_type:'Bottoms',considering:10,bought:9,wearing:5,top_concern:'fit',fit_signal:'Runs small',quality_signal:'Good',posts:24,last_activity:'40m ago',brand_replied:true},
+ {thread_id:'t09',brand_slug:'slow-hem',product_name:'Wide leg chino',product_type:'Bottoms',considering:3,bought:4,wearing:2,top_concern:'fit',fit_signal:'True to size',quality_signal:'Good',posts:9,last_activity:'3d ago',brand_replied:false},
+ {thread_id:'t10',brand_slug:'maison-ebi',product_name:'Cropped trench',product_type:'Outerwear',considering:12,bought:3,wearing:2,top_concern:'value',fit_signal:'True to size',quality_signal:'Good',posts:17,last_activity:'6h ago',brand_replied:false}
 ];
 // brands table rows (is_claimed = the brand has joined and can reply)
 const BRANDS=[
@@ -257,16 +259,18 @@ const BRANDS=[
  {slug:'maison-ebi',name:'Maison Ebi',is_claimed:false}
 ];
 const CONCERN={fit:'Fit',quality:'Quality',value:'Value',utility:'Utility'};
+// thread_comments.sentiment (buyer_sentiment): the buyer's own optional answer
+const FEEL={positive:'Love it',neutral:"It's okay",negative:'Not for me'};
 
 // thread_posts for an open thread (generated for the mock; live = select * from thread_posts where thread_id = …)
 function mockPosts(t,b){
   const P=t.product_name.toLowerCase();
   const out=[
    {stage:'considering',name:'Tara K.',time:'20m ago',concerns:['fit'],body:`Does the ${P} work for curvier hips? I usually struggle with this cut and can't tell from the photos.`},
-   {stage:'bought',name:'Jordan L.',time:'2h ago',size:'S',height:"5'4",fit:t.fit_signal,value:t.value_signal,kept:true,body:`${t.fit_signal==='Runs long'?'Runs slightly long in the leg. Had to hem mine. ':''}Quality feels solid for the price. Would size up if you're between sizes.`},
+   {stage:'bought',name:'Jordan L.',time:'2h ago',size:'S',height:"5'4",fit:t.fit_signal,quality:t.quality_signal,feel:'positive',verified:true,body:`${t.fit_signal==='Runs small'?'Snug through the waist. ':''}Quality feels solid for the price. Would size up if you're between sizes.`},
    {stage:'considering',name:'Sam W.',time:'4h ago',concerns:[t.top_concern],body:t.top_concern==='value'?`Is it worth full price, or should I wait for a sale? Curious how it holds up after a few months.`:t.top_concern==='quality'?`How does the fabric hold up after washing? That's what's stopping me.`:t.top_concern==='utility'?`Can this work for both office and weekends, or is it too casual?`:`Between two sizes. Which way did people go?`},
-   {stage:'wearing',name:'Maya R.',time:'1d ago',worn:'15+',holding:t.quality_signal,body:`Update after a month: ${t.quality_signal.toLowerCase()}. Still one of the pieces I reach for most.`},
-   {stage:'bought',name:'Ade O.',time:'2d ago',size:'M',height:"5'10",fit:'True to size',value:t.value_signal,kept:false,body:`Returned mine. The fit was fine but the colour was flatter in person than on the site.`}
+   {stage:'wearing',name:'Maya R.',time:'1d ago',quality:t.quality_signal,feel:'positive',verified:true,body:`Update after a month of wear and washing. Still one of the pieces I reach for most.`},
+   {stage:'bought',name:'Ade O.',time:'2d ago',size:'M',height:"5'10",fit:'True to size',quality:'Fair',feel:'neutral',body:`The fit is fine but the colour is flatter in person than on the site.`}
   ];
   if(t.brand_replied&&b.is_claimed)out.splice(1,0,{stage:'brand',name:b.name,time:'1h ago',body:`Thanks for asking. The ${P} is cut with room through the hip, and most people between sizes go down. Happy to answer anything else here.`});
   return out;
@@ -308,7 +312,7 @@ function card(t,k){
       <div class="word">${t.product_type}</div>${t.brand_replied?'<span class="reply ang-s">Brand replied</span>':''}</div>
     <div class="tc-b"><div class="tc-k">${t.brand.name}</div><div class="tc-t">${t.product_name}</div>
       ${journey(t)}
-      <div class="sig"><span>${t.fit_signal}</span><span>${t.value_signal}</span></div>
+      <div class="sig"><span>${t.fit_signal}</span><span>Quality: ${t.quality_signal}</span></div>
       <div class="tc-m"><span>Most asked: <b>${CONCERN[t.top_concern]}</b></span><span>${t.posts} posts · ${t.last_activity}</span></div></div></article>`;}
 function build(){
   const brands=BRANDS.filter(b=>byBrand(b).length).sort((a,b)=>(b.is_claimed-a.is_claimed)||byBrand(b).reduce((s,t)=>s+t.posts,0)-byBrand(a).reduce((s,t)=>s+t.posts,0));
@@ -382,8 +386,8 @@ const STAGE_L={considering:'Thinking about it',bought:'Bought it',wearing:'Weari
 function postHTML(p){
   const f=[];
   if(p.stage==='considering')p.concerns.forEach(c=>f.push('Unsure about '+CONCERN[c].toLowerCase()));
-  if(p.stage==='bought'){if(p.size)f.push('Size '+p.size);if(p.height)f.push(p.height);f.push(p.fit);f.push(p.value);f.push(p.kept?'Kept it':'Returned it');}
-  if(p.stage==='wearing'){f.push('Worn '+p.worn+' times');f.push(p.holding);}
+  if(p.stage==='bought'){if(p.size)f.push('Size '+p.size);if(p.height)f.push(p.height);f.push(p.fit);}
+  if(p.stage==='bought'||p.stage==='wearing'){if(p.quality)f.push('Quality: '+p.quality);if(p.feel)f.push(FEEL[p.feel]);if(p.verified)f.push('✓ Verified buyer');}
   return `<div class="post ang-s ${p.stage==='brand'?'br':''}" data-stage="${p.stage}"><div class="post-h"><div class="av ang-s">${ini(p.name)}</div><span class="post-n">${p.name}</span><span class="stg ${p.stage}">${STAGE_L[p.stage]}</span><span class="post-t">${p.time}</span></div>
     ${f.length?`<div class="post-f">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<p>${p.body}</p></div>`;
 }
@@ -399,7 +403,7 @@ function openThread(id){
    <div class="p-head"><div class="tc-k">${b.name} · ${t.product_type}</div><h2>${t.product_name}</h2>${b.is_claimed?'<span class="listen"><i></i>Brand is listening</span>':''}</div>
    <div class="p-b">
      <div class="blk"><div class="blk-h">Where buyers are<span>${t.posts} posts</span></div>${journey(t,true)}</div>
-     <div class="blk"><div class="blk-h">What buyers say</div><div class="says"><div><span>Fit</span><b>${t.fit_signal}</b></div><div><span>Value</span><b>${t.value_signal}</b></div><div><span>After wearing</span><b>${t.quality_signal}</b></div></div></div>
+     <div class="blk"><div class="blk-h">What buyers say</div><div class="says"><div><span>Fit</span><b>${t.fit_signal}</b></div><div><span>Quality</span><b>${t.quality_signal}</b></div></div></div>
      <div class="blk"><div class="blk-h">What holds people back<span>from “Thinking about it” posts</span></div><div class="hold">${holdBack(t)}</div></div>
      <div class="blk"><div class="tabs" id="tabs"><button class="on" data-s="all">All</button><button data-s="considering">Thinking about it</button><button data-s="bought">Bought it</button><button data-s="wearing">Wearing</button>${b.is_claimed?'<button data-s="brand">Brand</button>':''}</div>
        <div id="posts">${POSTS[id].map(postHTML).join('')}</div>
@@ -418,30 +422,34 @@ function composer(){
     <div class="opts" data-k="stage"><button data-v="considering">Thinking about it</button><button data-v="bought">I bought it</button><button data-v="wearing">Wearing update</button></div>
     <div id="cmpMore"></div>
     <textarea id="cmpBody" placeholder="Share what you'd want the next person to know"></textarea>
+    <div class="cmp-rc" id="cmpRc" hidden><label class="cmp-l" for="cmpFile" style="margin:0">Receipt <i style="font-style:normal;text-transform:none;letter-spacing:0;font-weight:400">(optional, makes you a Verified Buyer)</i></label><input type="file" id="cmpFile" accept="image/*,application/pdf"><span id="cmpRcT">Kept private, checked by our team, then deleted.</span></div>
     <button class="go ang-s" id="cmpGo" disabled>Post</button></div>`;
 }
 function wireComposer(t){
-  const st={stage:null,concerns:[],fit:null,value:null,kept:null,worn:null,holding:null,size:''};
+  const st={stage:null,concerns:[],fit:null,quality:null,feel:null,size:'',receipt:null};
   const more=panel.querySelector('#cmpMore'),go=panel.querySelector('#cmpGo'),txt=panel.querySelector('#cmpBody');
   const opts=(k,list,multi)=>`<div class="cmp-l">${k}</div><div class="opts" data-k="${multi?'concerns':k}" ${multi?'data-multi="1"':''}>${list.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div>`;
-  const ready=()=>{go.disabled=!(st.stage&&txt.value.trim().length>2&&(st.stage!=='considering'||st.concerns.length)&&(st.stage!=='bought'||(st.fit&&st.kept!==null))&&(st.stage!=='wearing'||st.holding));};
+  const ready=()=>{go.disabled=!(st.stage&&txt.value.trim().length>2&&(st.stage!=='considering'||st.concerns.length)&&(st.stage!=='bought'||(st.fit&&st.quality))&&(st.stage!=='wearing'||st.quality));};
+  const QUAL=['Excellent','Good','Fair','Poor'],FEELQ=opts('How do you feel about it? (optional)',[FEEL.positive,FEEL.neutral,FEEL.negative]);
   function stageFields(){
     if(st.stage==='considering')more.innerHTML=opts("What's holding you back?",['Fit','Quality','Value','Utility'],true);
-    if(st.stage==='bought')more.innerHTML=`<div class="cmp-l">Size and height (optional)</div><div class="cmp-row"><input id="cmpSize" placeholder="Size, e.g. M"><input id="cmpH" placeholder="Height, e.g. 5'6"></div>`+opts('Fit',['Runs small','True to size','Runs large','Runs long'])+opts('Value',['Worth it','Worth it on sale','Not worth full price'])+opts('Kept it?',['Kept it','Returned it']);
-    if(st.stage==='wearing')more.innerHTML=opts('Times worn',['1–5','5–15','15+'])+opts('How is it holding up?',['Holding up','Showing wear','Better with time']);
+    if(st.stage==='bought')more.innerHTML=`<div class="cmp-l">Size and height (optional)</div><div class="cmp-row"><input id="cmpSize" placeholder="Size, e.g. M"><input id="cmpH" placeholder="Height, e.g. 5'6"></div>`+opts('Fit',['Runs small','True to size','Runs large'])+opts('Quality',QUAL)+FEELQ;
+    if(st.stage==='wearing')more.innerHTML=opts('Quality',QUAL)+FEELQ;
+    panel.querySelector('#cmpRc').hidden=!(st.stage==='bought'||st.stage==='wearing');
     ready();
   }
   panel.querySelector('#cmp').addEventListener('click',e=>{const b=e.target.closest('.opts button');if(!b)return;const g=b.parentElement,k=g.dataset.k,v=b.dataset.v;
     if(g.dataset.multi){b.classList.toggle('on');st.concerns=[...g.querySelectorAll('.on')].map(x=>x.dataset.v.toLowerCase());}
     else{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-      if(k==='stage'){st.stage=v;st.concerns=[];stageFields();}
-      if(k==='Fit')st.fit=v;if(k==='Value')st.value=v;if(k==='Kept it?')st.kept=v==='Kept it';if(k==='Times worn')st.worn=v.replace('–',' to ');if(k==='How is it holding up?')st.holding=v;}
+      if(k==='stage'){st.stage=v;st.concerns=[];st.fit=null;st.quality=null;st.feel=null;stageFields();}
+      if(k==='Fit')st.fit=v;if(k==='Quality')st.quality=v;if(k.startsWith('How do you feel'))st.feel=Object.keys(FEEL).find(x=>FEEL[x]===v);}
     ready();});
   txt.addEventListener('input',ready);
+  panel.querySelector('#cmpFile').onchange=e=>{const f=e.target.files[0];if(!f)return;st.receipt=f.name;panel.querySelector('#cmpRcT').textContent=f.name+' added. Our team will check it privately.';};
   go.onclick=()=>{
-    const p={stage:st.stage,name:'You',time:'just now',concerns:st.concerns,fit:st.fit,value:st.value||'No view on value yet',kept:st.kept,worn:st.worn,holding:st.holding,size:(panel.querySelector('#cmpSize')||{}).value,height:(panel.querySelector('#cmpH')||{}).value,body:txt.value.trim().replace(/[<>]/g,'')};
+    const p={stage:st.stage,name:'You',time:'just now',concerns:st.concerns,fit:st.fit,quality:st.quality,feel:st.feel,size:(panel.querySelector('#cmpSize')||{}).value,height:(panel.querySelector('#cmpH')||{}).value,body:txt.value.trim().replace(/[<>]/g,'')};
     POSTS[t.thread_id].unshift(p);t[st.stage==='considering'?'considering':st.stage==='bought'?'bought':'wearing']++;t.posts++;
-    // live: insert into posts (thread_id, user_id, stage, concerns, size_bought, height, fit_feel, value_feel, kept, wear_band, holding_up, body)
+    // live: insert into thread_comments (thread_id, user_id, stage, concerns, size, height, fit, quality, sentiment, comment_text); receipt to private storage for review
     openThread(t.thread_id);
     const el=body.querySelector(`.slot[data-id="${t.thread_id}"] .tc`);if(el){const k=[...el.closest('.track').querySelectorAll('.slot')].indexOf(el.closest('.slot'));el.outerHTML=card(t,k);}
   };
@@ -450,7 +458,14 @@ function close(){panel.classList.remove('on');scrim.classList.remove('on');panel
 scrim.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 document.getElementById('startBtn').onclick=()=>{location.href='hued2_start_thread.html';};
 
-loadData().then(rows=>{normalize(rows);renderChips();build();});
+loadData().then(rows=>{normalize(rows);renderChips();build();
+  // A brand's pilot link opens its thread with the form ready: hued2_brand_threads.html?thread=t01&from=pilot
+  const q=new URLSearchParams(location.search),tid=q.get('thread');
+  if(tid&&THREADS.find(x=>x.thread_id===tid)){openThread(tid);const c=panel.querySelector('#cmp');
+    if(q.get('from')==='pilot'){const t=THREADS.find(x=>x.thread_id===tid);c.querySelector('h3').insertAdjacentHTML('afterend',`<div class="cmp-pilot">You're one of the first voices ${t.brand.name} is hearing from.</div>`);}
+    const s=q.get('stage');if(s){const b=c.querySelector(`[data-k="stage"] [data-v="${s}"]`);if(b)b.click();}
+    setTimeout(()=>c.scrollIntoView({block:'start'}),50);}
+});
 </script>
 </body>
 </html>

@@ -166,7 +166,7 @@ textarea.inp{min-height:120px;resize:vertical;}
         <div class="step-s">This decides the questions that follow.</div>
         <div class="stages">
           <button type="button" class="stage ang-s" data-v="considering"><b>Thinking about it</b><span>You haven't bought it yet and want to ask first.</span></button>
-          <button type="button" class="stage ang-s" data-v="bought"><b>I bought it</b><span>It arrived. Share fit, value and first impressions.</span></button>
+          <button type="button" class="stage ang-s" data-v="bought"><b>I bought it</b><span>It arrived. Share fit, quality and first impressions.</span></button>
           <button type="button" class="stage ang-s" data-v="wearing"><b>Wearing update</b><span>You've had it a while. How is it holding up?</span></button>
         </div>
       </section>
@@ -252,14 +252,17 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 /* ---------- state ---------- */
 const S={stage:null,brand:null,brandNew:null,cat:'',product:'',link:'',dupDismissed:false,
-  concerns:[],size:'',height:'',fit:null,fitDetails:[],value:null,kept:null,wear:null,holding:null,body:'',receipt:null};
+  concerns:[],size:'',height:'',fit:null,fitDetails:[],quality:null,feel:null,body:'',receipt:null};
+// thread_comments.sentiment (buyer_sentiment): the buyer's own optional answer
+const FEEL={positive:'Love it',neutral:"It's okay",negative:'Not for me'};
+const QUAL=['Excellent','Good','Fair','Poor'];
 const $=id=>document.getElementById(id);
 
 /* ---------- step 1 ---------- */
 document.querySelectorAll('.stage').forEach(b=>b.onclick=()=>{
   S.stage=b.dataset.v;document.querySelectorAll('.stage').forEach(x=>x.classList.toggle('on',x===b));
   ['s2','s3','s4'].forEach(id=>$(id).classList.remove('off'));
-  S.concerns=[];S.fit=null;S.fitDetails=[];S.value=null;S.kept=null;S.wear=null;S.holding=null;
+  S.concerns=[];S.fit=null;S.fitDetails=[];S.quality=null;S.feel=null;
   renderQs();update();
 });
 
@@ -297,7 +300,7 @@ prodIn.addEventListener('blur',()=>setTimeout(()=>prodSug.classList.remove('on')
 function checkDup(){
   const t=S.brand&&S.product&&!S.dupDismissed?THREADS.find(x=>x.brand===S.brand.id&&norm(x.product)===norm(S.product)):null;
   $('dup').classList.toggle('on',!!t);
-  if(t){$('dupText').textContent=`“${t.product}” from ${S.brand.name} has ${t.posts} posts. Adding to it keeps every answer about this piece together.`;$('dupGo').href=`hued2_brand_threads.html?thread=${t.id}&stage=${S.stage||''}`;if(!S.cat){S.cat=t.cat;$('cat').value=t.cat;}}
+  if(t){$('dupText').textContent=`“${t.product}” from ${S.brand.name} has ${t.posts} posts. Adding to it keeps every answer about this piece together.`;$('dupGo').href=`hued2_brand_threads.html?thread=${t.id}${S.stage?'&stage='+S.stage:''}`;if(!S.cat){S.cat=t.cat;$('cat').value=t.cat;}}
   return t;
 }
 $('dupNew').onclick=()=>{S.dupDismissed=true;$('dup').classList.remove('on');update();};
@@ -315,18 +318,17 @@ function renderQs(){
   if(S.stage==='bought'){
     $('s3h').textContent='How did it turn out?';$('s3s').textContent='Tap what applies. These become the summary on the thread card.';
     q.innerHTML=`<div class="q"><div class="ql">Size you bought, and your height <i>(height optional)</i></div><div class="grid2"><input class="inp" id="size" placeholder="e.g. S"><input class="inp" id="height" placeholder="e.g. 5'4"></div></div>
-      <div class="q"><div class="ql">Overall fit</div>${opts('fit',['Runs small','True to size','Runs large','Runs long'])}</div>
+      <div class="q"><div class="ql">Overall fit</div>${opts('fit',['Runs small','True to size','Runs large'])}</div>
       <div class="q"><div class="ql">Fit details <i>(optional, pick any)</i></div>${opts('fitDetails',['Size up','Size down','Inseam long','Inseam short','Waist big','Waist small','Fabric good','Fabric thin'],{multi:true})}</div>
-      <div class="q"><div class="ql">Worth the price?</div>${opts('value',['Worth it','Worth it on sale','Not worth full price'])}</div>
-      <div class="q"><div class="ql">Did you keep it?</div>${opts('kept',['Kept it','Returned it'])}</div>`;
+      <div class="q"><div class="ql">Quality</div>${opts('quality',QUAL)}</div>
+      <div class="q"><div class="ql">How do you feel about it? <i>(optional)</i></div>${opts('feel',Object.values(FEEL))}</div>`;
     $('s4s').textContent='First impressions. How does it fit, feel and look in person?';$('body').placeholder='e.g. Runs slightly long in the leg, had to hem mine. Fabric feels solid for the price.';
   }
   if(S.stage==='wearing'){
     $('s3h').textContent='How is it holding up?';$('s3s').textContent='The answers only you can give after real wear.';
     q.innerHTML=`<div class="q"><div class="ql">Size you bought <i>(optional)</i></div><div class="grid2"><input class="inp" id="size" placeholder="e.g. S"><input class="inp" id="height" placeholder="Height, e.g. 5'4"></div></div>
-      <div class="q"><div class="ql">Times worn</div>${opts('wear',['1 to 5','5 to 15','15+'])}</div>
-      <div class="q"><div class="ql">Condition</div>${opts('holding',['Holding up','Showing wear','Better with time'])}</div>
-      <div class="q"><div class="ql">Still worth it?</div>${opts('value',['Worth it','Worth it on sale','Not worth full price'])}</div>`;
+      <div class="q"><div class="ql">Quality after wearing</div>${opts('quality',QUAL)}</div>
+      <div class="q"><div class="ql">How do you feel about it now? <i>(optional)</i></div>${opts('feel',Object.values(FEEL))}</div>`;
     $('s4s').textContent='How has it worn, washed and aged?';$('body').placeholder='e.g. Washed it ten times, no pilling yet. Softer now than when it arrived.';
   }
   $('size').oninput=e=>{S.size=e.target.value.trim();update();};$('height').oninput=e=>{S.height=e.target.value.trim();update();};
@@ -334,7 +336,7 @@ function renderQs(){
 }
 $('qs').addEventListener('click',e=>{const b=e.target.closest('.opts button');if(!b)return;const g=b.parentElement,k=g.dataset.k,v=b.dataset.v;
   if(g.dataset.multi){b.classList.toggle('on');S[k]=[...g.querySelectorAll('.on')].map(x=>x.dataset.v);}
-  else{const on=!b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&on));S[k]=on?v:null;}
+  else{const on=!b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&on));S[k]=on?(k==='feel'?Object.keys(FEEL).find(x=>FEEL[x]===v):v):null;}
   update();});
 
 /* ---------- step 4 ---------- */
@@ -349,8 +351,8 @@ function missing(){
   if(!S.cat)m.push('a category');
   if(!S.product)m.push('the product name');
   if(S.stage==='considering'&&!S.concerns.length)m.push("what's holding you back");
-  if(S.stage==='bought'){if(!S.size)m.push('the size you bought');if(!S.fit)m.push('overall fit');if(!S.kept)m.push('whether you kept it');}
-  if(S.stage==='wearing'){if(!S.wear)m.push('times worn');if(!S.holding)m.push('condition');}
+  if(S.stage==='bought'){if(!S.size)m.push('the size you bought');if(!S.fit)m.push('overall fit');if(!S.quality)m.push('quality');}
+  if(S.stage==='wearing'){if(!S.quality)m.push('quality');}
   if(S.body.trim().length<20)m.push('a few words (20+ characters)');
   return m;
 }
@@ -362,18 +364,18 @@ function update(){
   const row=(l,v)=>`<div><span>${l}</span><b class="${v?'':'empty'}">${v||'Not yet'}</b></div>`;
   let rows=row('Stage',STAGE_L[S.stage])+row('Piece',S.product&&(S.brand||S.brandNew)?`${S.product} · ${S.brand?S.brand.name:S.brandNew}`:'');
   if(S.stage==='considering')rows+=row('Unsure about',S.concerns.join(', '));
-  if(S.stage==='bought')rows+=row('Size',[S.size,S.height].filter(Boolean).join(' · '))+row('Fit',[S.fit,...S.fitDetails].filter(Boolean).join(', '))+row('Value',S.value)+row('Kept',S.kept);
-  if(S.stage==='wearing')rows+=row('Worn',S.wear?S.wear+' times':'')+row('Condition',S.holding)+row('Value',S.value);
+  if(S.stage==='bought')rows+=row('Size',[S.size,S.height].filter(Boolean).join(' · '))+row('Fit',[S.fit,...S.fitDetails].filter(Boolean).join(', '));
+  if(S.stage==='bought'||S.stage==='wearing')rows+=row('Quality',S.quality)+row('How you feel',S.feel?FEEL[S.feel]:'');
   $('cap').innerHTML=rows;
   $('payload').textContent=JSON.stringify(payload(),null,2);
 }
 function payload(){
-  const kept=S.kept==null?null:S.kept==='Kept it';
+  const en=v=>v?v.toLowerCase().replace(/ /g,'_'):null;
   return {
     brand:S.brand?{id:S.brand.id}:{insert:{name:S.brandNew,is_claimed:false}},
     brand_threads:{product_name:S.product,category:S.cat,product_url:S.link||null},
     thread_comments:{stage:S.stage,concerns:S.concerns.map(c=>c.toLowerCase()),size:S.size||null,height:S.height||null,
-      fit:S.fit,fit_details:S.fitDetails,value_feel:S.value,kept,wear_band:S.wear,holding_up:S.holding,comment_text:S.body.trim()},
+      fit:en(S.fit),fit_details:S.fitDetails,quality:en(S.quality),sentiment:S.feel,comment_text:S.body.trim()},
     receipts:S.receipt?{file:S.receipt,status:'pending_review'}:null
   };
 }
